@@ -9,9 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+1p:wght@400;500;700;800&display=swap" rel="stylesheet">
-<style>
-  stub
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="app">
@@ -961,25 +959,7 @@ function syncHighlightScroll(){
 $("cmdInput").addEventListener("scroll",syncHighlightScroll);
 
 const SAMPLE_COMMANDS = [
-"# スニーク検知",
-"execute as @a[tag=sneaking,tag=!sneak] run tag @s add sneak",
-"tag @a remove sneaking",
-"execute as @a at @s unless entity @s[dx=0,y=~1.5] if entity @s[dx=0,y=~1.4] run tag @s add sneaking",
-"tag @a[tag=!sneaking] remove sneak",
-"",
-"# スキル発動",
-"tag @a remove skill",
-"tag @a remove fire",
-"execute as @a[hasitem={item=nether_star,location=slot.weapon.mainhand,data=1,quantity=1}] run tag @s add skill",
-"clear @a[tag=skill] nether_star 1 2",
-"replaceitem entity @a[tag=skill] slot.weapon.offhand 0 nether_star 1 1",
-"execute as @a if score @s ct matches 1.. run scoreboard players remove @s ct 1",
-"scoreboard players set @a hasct 2",
-"execute as @a if score @s ct matches 0 run scoreboard players set @s hasct 1",
-"execute as @a[scores={hasct=1},tag=skill] run tag @s add fire",
-"",
-"# 表示",
-'titleraw @a actionbar {"rawtext":[{"text":"§"},{"translate":"%%%%s","with":{"rawtext":[{"score":{"name":"*","objective":"skill"}},{"text":"8スキルなし(A)"},{"text":"b挨拶"},{"text":"cスキルC"},{"text":"dスキルD"},{"text":"eスキルE"},{"text":"fスキルF"}]}},{"text":"§r | ct: §"},{"translate":"%%%%s","with":{"rawtext":[{"score":{"name":"*","objective":"hasct"}},{"text":"a"},{"text":"c"}]}},{"score":{"name":"*","objective":"ct"}}]}'
+"say sample!"
 ].join("\n");
 function runCheck(){
   syncHighlight();
