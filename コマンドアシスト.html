@@ -1,0 +1,2697 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>コマンドアシスト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+1p:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --bg:#1d1e1f; --bg2:#242526; --panel:#313233; --panel2:#3a3b3c;
+    --inset:#171819; --line:#454647; --line-dark:#101112;
+    --text:#f2f2f2; --sub:#b8babc; --dim:#8a8d8f;
+    --green:#3c8527; --green-hi:#5aa843; --green-dark:#2a5e1b;
+    --gray-btn:#c9cacd; --gray-btn-hi:#e3e4e6;
+    --red:#e5534b; --amber:#e8b93c; --blue:#4da3e8;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,"M PLUS 1p",monospace;
+  }
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      repeating-conic-gradient(#202122 0% 25%, #1d1e1f 0% 50%) 0 0/28px 28px;
+    color:var(--text);
+    font-family:"M PLUS 1p",-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;
+    font-size:15px; line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button,[role="button"],select,summary{min-height:2.25rem}
+  .app{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:100dvh;max-width:1460px;margin:0 auto}
+
+  /* ---------- OreUI sidebar ---------- */
+  .side{background:var(--bg2);border-right:2px solid var(--line-dark);padding:18px 12px;display:flex;flex-direction:column;gap:6px}
+  .side .logo{font-family:"DotGothic16",sans-serif;font-size:21px;letter-spacing:.04em;padding:2px 8px 14px;color:#fff}
+  .side .logo small{display:block;font-size:11px;color:var(--dim);letter-spacing:.18em;margin-top:2px}
+  .nav-btn{
+    display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+    background:transparent;border:2px solid transparent;color:var(--sub);
+    padding:11px 12px;font-weight:700;font-size:15px;border-radius:2px;
+  }
+  .nav-btn svg{flex:none}
+  .nav-btn:hover{background:#2e2f30;color:#fff}
+  .nav-btn.on{background:var(--panel2);color:#fff;border-color:var(--line-dark);
+    box-shadow:inset 4px 0 0 var(--green-hi), inset 0 1px 0 rgba(255,255,255,.08)}
+  .side .foot{margin-top:auto;font-size:11.5px;color:var(--dim);padding:8px;line-height:1.6}
+  .side .foot a{color:var(--sub)}
+  .side .foot .unofficial{display:block;margin-top:10px;padding-top:10px;border-top:2px solid var(--line-dark)}
+  .disclaimer{margin-top:22px;background:#262728;border:2px solid var(--line-dark);border-radius:2px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06);padding:13px 16px;color:var(--sub);font-size:12.5px;line-height:1.7}
+  .disclaimer strong{color:#fff}
+  .disclaimer .en{display:block;margin-top:3px;font-family:var(--mono);font-size:11px;letter-spacing:.02em;color:var(--dim)}
+
+  main{padding:22px 22px 60px;min-width:0}
+  .mode{display:none}
+  .mode.on{display:block}
+  h1{font-family:"DotGothic16",sans-serif;font-size:26px;margin:0 0 4px;letter-spacing:.03em}
+  .lede{color:var(--sub);margin:0 0 18px;font-size:13.5px}
+
+  /* ---------- OreUI panel / controls ---------- */
+  .panel{background:var(--panel);border:2px solid var(--line-dark);border-radius:2px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07);padding:16px;margin-bottom:16px}
+  .panel>h2{font-family:"DotGothic16",sans-serif;font-size:17px;margin:0 0 12px;letter-spacing:.04em;
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .panel>h2 .sp{flex:1}
+  label.f{display:block;font-size:12px;font-weight:700;color:var(--sub);margin:0 0 4px}
+  input[type=text],input[type=number],select,textarea{
+    background:var(--inset);border:2px solid var(--line);border-radius:2px;
+    box-shadow:inset 0 2px 4px rgba(0,0,0,.55);padding:8px 10px;outline:none;width:100%}
+  input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{border-color:var(--green-hi)}
+  textarea{font-family:var(--mono);font-size:13px;line-height:1.7;resize:vertical}
+  select{width:auto}
+  .btn{
+    background:var(--gray-btn);color:#1d1e1f;border:2px solid var(--line-dark);border-radius:2px;
+    font-weight:800;padding:8px 16px;
+    box-shadow:inset 0 2px 0 var(--gray-btn-hi), inset 0 -4px 0 rgba(0,0,0,.28)}
+  .btn:hover{background:#d7d8db}
+  .btn:active{transform:translateY(2px);box-shadow:inset 0 2px 0 var(--gray-btn-hi), inset 0 -2px 0 rgba(0,0,0,.28)}
+  .btn.green{background:var(--green);color:#fff;
+    box-shadow:inset 0 2px 0 var(--green-hi), inset 0 -4px 0 var(--green-dark)}
+  .btn.green:hover{background:#448f2d}
+  .btn.green:active{box-shadow:inset 0 2px 0 var(--green-hi), inset 0 -2px 0 var(--green-dark)}
+  .btn.dark{background:#48494a;color:#fff;box-shadow:inset 0 2px 0 #5c5d5e, inset 0 -4px 0 #2c2d2e}
+  .btn.dark:hover{background:#525354}
+  .btn.small{padding:4px 11px;font-size:13px;min-height:2rem}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn:disabled:active{transform:none}
+  .btn.danger{background:transparent;color:#ff9d97;border-color:#6e3a37;box-shadow:none;font-weight:700}
+  .btn.danger:hover{background:#4a2c2a}
+  .row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+  .row>*{min-width:0}
+  .grow{flex:1}
+  .seg{display:inline-flex;border:2px solid var(--line-dark);border-radius:2px;overflow:hidden}
+  .seg button{background:#48494a;color:var(--sub);border:none;padding:8px 14px;font-weight:800;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.12), inset 0 -3px 0 rgba(0,0,0,.3)}
+  .seg button.on{background:var(--green);color:#fff;box-shadow:inset 0 2px 0 var(--green-hi), inset 0 -3px 0 var(--green-dark)}
+  .out{
+    background:var(--inset);border:2px solid var(--line-dark);border-radius:2px;
+    box-shadow:inset 0 2px 5px rgba(0,0,0,.6);
+    font-family:var(--mono);font-size:13px;line-height:1.65;padding:12px 14px;
+    white-space:pre-wrap;word-break:break-all;margin:0}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:#262728;border:2px solid var(--line-dark);
+    padding:3px 10px;font-size:12.5px;font-weight:700;border-radius:2px}
+  .chip b{font-family:var(--mono)}
+  .dot{width:9px;height:9px;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+  .dot.ok{background:#57c93e}.dot.err{background:var(--red)}.dot.warn{background:var(--amber)}.dot.info{background:var(--blue)}
+
+  /* ---------- checker ---------- */
+  .check-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+  .exec-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+  #cmdInput{min-height:430px}
+
+  /* ---------- syntax highlight editor ---------- */
+  .editor{position:relative;background:var(--inset);border:2px solid var(--line);border-radius:2px;
+    box-shadow:inset 0 2px 4px rgba(0,0,0,.55)}
+  .editor:focus-within{border-color:var(--green-hi)}
+  .editor .hl{position:absolute;inset:0;margin:0;padding:8px 10px;overflow:hidden;pointer-events:none;
+    font-family:var(--mono);font-size:13px;line-height:1.7;white-space:pre-wrap;
+    word-break:break-all;overflow-wrap:anywhere;color:var(--text)}
+  .editor .hl code{font:inherit;display:block;white-space:inherit;word-break:inherit;overflow-wrap:inherit}
+  #cmdInput{position:relative;z-index:2;display:block;background:transparent;border:none;box-shadow:none;
+    color:transparent;caret-color:#fff;white-space:pre-wrap;word-break:break-all;overflow-wrap:anywhere}
+  #cmdInput::selection{background:rgba(90,168,67,.45);color:transparent}
+  .legend{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:9px;font-size:11.5px;color:var(--dim)}
+  .legend span{font-family:var(--mono)}
+  .tk-cmd{color:#57c93e;font-weight:800}
+  .tk-cmd-unknown{color:#ff9d97;font-weight:800;text-decoration:underline wavy var(--red) 1px;text-underline-offset:3px}
+  .tk-exec{color:#c792ea;font-weight:700}
+  .tk-kw{color:#4da3e8}
+  .tk-sel{color:#ff9e57;font-weight:800}
+  .tk-key{color:#e8b93c}
+  .tk-val{color:#a8d8ea}
+  .tk-id{color:#a8d8ea}
+  .tk-num{color:#ffab70}
+  .tk-str{color:#c3e88d}
+  .tk-jkey{color:#82aaff}
+  .tk-punct{color:#8a8d8f}
+  .tk-op{color:#89ddff}
+  .tk-neg{color:#ff9d97;font-weight:800}
+  .tk-comment{color:#7a9a6d;font-style:italic}
+  .tk-fmt{color:#e87fb0;font-weight:800}
+  .tk-sec{font-weight:800;text-decoration:underline dotted rgba(255,255,255,.35);text-underline-offset:3px}
+  .seg.small button{padding:5px 11px;font-size:13px;min-height:2rem}
+  .exec-addbar{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .exec-addbar .cap{font-size:12px;font-weight:800;color:var(--dim);align-self:center;min-width:74px}
+  .val-msgs{display:flex;flex-direction:column;gap:5px;margin-top:12px}
+  .result{border:2px solid var(--line-dark);background:#2a2b2c;margin-bottom:10px;border-radius:2px;overflow:hidden}
+  .result .head{display:flex;gap:9px;align-items:flex-start;padding:9px 12px;background:#333435}
+  .result .ln{font-family:var(--mono);font-size:11.5px;color:var(--dim);flex:none;padding-top:3px}
+  .result .code{font-family:var(--mono);font-size:12.5px;word-break:break-all;line-height:1.6}
+  .result .msgs{padding:8px 12px 10px 34px;display:flex;flex-direction:column;gap:5px}
+  .msg{display:flex;gap:8px;font-size:13px;align-items:flex-start}
+  .msg .dot{margin-top:6px}
+  .msg code{font-family:var(--mono);background:#1b1c1d;padding:0 5px;border:1px solid #3c3d3e;font-size:12px}
+  .msg .fix{color:var(--sub)}
+  .allok{text-align:center;padding:26px 12px;color:var(--sub)}
+  .allok .big{font-family:"DotGothic16",sans-serif;font-size:20px;color:#7ee06a;margin-bottom:4px}
+
+  /* ---------- selector ---------- */
+  .sel-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+  .base-pick{display:flex;gap:8px;flex-wrap:wrap}
+  .base-pick button{background:#48494a;color:#fff;border:2px solid var(--line-dark);border-radius:2px;
+    font-family:var(--mono);font-weight:800;padding:8px 13px;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.14), inset 0 -4px 0 rgba(0,0,0,.3)}
+  .base-pick button small{display:block;font-family:"M PLUS 1p",sans-serif;font-weight:500;font-size:10.5px;color:var(--sub)}
+  .base-pick button.on{background:var(--green);box-shadow:inset 0 2px 0 var(--green-hi), inset 0 -4px 0 var(--green-dark)}
+  .base-pick button.on small{color:#d6f0c9}
+  .fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .dyn-row{display:flex;gap:8px;align-items:end;margin-bottom:8px;flex-wrap:wrap}
+  .dyn-row>*{min-width:0}
+  .neg{display:inline-flex;align-items:center;gap:7px;background:#262728;border:2px solid var(--line);
+    padding:7px 10px;font-size:13px;font-weight:700;cursor:pointer;min-height:2.5rem}
+  .neg input{width:18px;height:18px;accent-color:var(--green);margin:0}
+  .hint{font-size:12px;color:var(--dim);margin-top:6px}
+  .sticky{position:sticky;top:18px}
+
+  /* ---------- rawtext ---------- */
+  .rt-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+  .node{background:#2a2b2c;border:2px solid var(--line-dark);border-radius:2px;padding:11px 12px;margin-bottom:10px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+  .node .nhead{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+  .ntag{font-family:"DotGothic16",sans-serif;font-size:13px;padding:2px 9px;color:#101112;letter-spacing:.06em}
+  .ntag.text{background:#e8b93c}.ntag.score{background:#4da3e8}.ntag.translate{background:#b07fe8}
+  .ntag.group{background:#8a8d8f}.ntag.ternary{background:#e87fb0}.ntag.branch{background:#57c93e}
+  .ntag.bigbranch{background:#2cbaa8}
+  .ntag.selector{background:#e8843c}
+  .nhead .sp{flex:1}
+  .nhead .btn{flex:none;white-space:nowrap}
+  .icon-btn{flex:none;background:#48494a;color:#fff;border:2px solid var(--line-dark);width:34px;height:34px;min-height:34px;
+    font-weight:800;line-height:1;box-shadow:inset 0 2px 0 rgba(255,255,255,.14), inset 0 -3px 0 rgba(0,0,0,.3)}
+  .icon-btn:hover{background:#555657}
+  .nested{border-left:4px solid #48494a;padding-left:12px;margin-top:8px}
+  .nested.branchy{border-left-color:var(--green)}
+  .nested .ntitle{font-size:12px;font-weight:800;color:var(--sub);margin:6px 0 8px;display:flex;gap:8px;align-items:center}
+  .nested .ntitle .sp{flex:1}
+  .addbar{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:2px dashed #454647}
+  .addbar .cap{font-size:12px;font-weight:800;color:var(--dim);align-self:center}
+  .preview{background:#101112;border:2px solid var(--line-dark);border-radius:2px;padding:18px 14px;
+    text-align:center;box-shadow:inset 0 2px 8px rgba(0,0,0,.8);min-height:74px;
+    display:flex;align-items:center;justify-content:center}
+  .preview .pv{font-family:"DotGothic16",sans-serif;font-size:21px;letter-spacing:.03em;word-break:break-all;
+    text-shadow:2px 2px 0 rgba(0,0,0,.55);color:#fff}
+  .sim-row{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+  .sim-row label{font-family:var(--mono);font-size:13px;flex:1;min-width:0;word-break:break-all}
+  .sim-row input{width:96px;flex:none;text-align:center;font-family:var(--mono)}
+  .stepper{display:flex;flex:none}
+  .stepper button{width:38px;background:#48494a;color:#fff;border:2px solid var(--line-dark);font-weight:800;font-size:16px;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.14), inset 0 -3px 0 rgba(0,0,0,.3)}
+  details.panel summary{cursor:pointer;font-family:"DotGothic16",sans-serif;font-size:16px;list-style:none}
+  details.panel summary::-webkit-details-marker{display:none}
+  details.panel summary::before{content:"▸ ";color:var(--green-hi)}
+  details.panel[open] summary::before{content:"▾ "}
+  .toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(16px);background:var(--green);color:#fff;font-weight:800;
+    padding:11px 22px;border:2px solid var(--line-dark);border-radius:2px;opacity:0;pointer-events:none;
+    transition:opacity .18s,transform .18s;z-index:50;box-shadow:inset 0 2px 0 var(--green-hi),0 6px 18px rgba(0,0,0,.5)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  /* ---------- templates ---------- */
+  .tpl-layout{display:grid;grid-template-columns:248px minmax(0,1fr);gap:16px;align-items:start}
+  .tpl-list{display:flex;flex-direction:column;gap:4px;max-height:640px;overflow-y:auto;padding-right:2px}
+  .tpl-cat{font-family:"DotGothic16",sans-serif;font-size:13px;color:var(--dim);letter-spacing:.08em;margin:12px 2px 3px;flex:none}
+  .tpl-cat:first-child{margin-top:0}
+  .tpl-item{display:block;width:100%;flex:none;line-height:1.35;text-align:left;background:#2a2b2c;color:var(--sub);
+    border:2px solid var(--line-dark);border-radius:2px;padding:8px 11px;font-weight:700;font-size:13.5px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+  .tpl-item small{display:block;font-weight:500;font-size:11px;color:var(--dim);margin-top:1px}
+  .tpl-item:hover{background:#333435;color:#fff}
+  .tpl-item.on{background:var(--panel2);color:#fff;box-shadow:inset 4px 0 0 var(--green-hi),inset 0 1px 0 rgba(255,255,255,.08)}
+  .tpl-item.on small{color:var(--sub)}
+  .tpl-detail h3{font-family:"DotGothic16",sans-serif;font-size:19px;margin:0 0 4px;letter-spacing:.03em}
+  .tpl-detail .desc{color:var(--sub);font-size:13.5px;margin:0 0 12px}
+  .tpl-detail .desc a{color:var(--blue)}
+  .tpl-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:11px;margin-bottom:12px}
+  .tpl-fields select{width:100%}
+  .tpl-code{max-height:420px;overflow-y:auto}
+  .tpl-note{border:2px solid #6e5a1f;background:#3a331c;color:#f0d98c;padding:11px 13px;font-size:13.5px;border-radius:2px}
+  .tpl-note a{color:#ffe9a8}
+  @media (max-width:980px){
+    .tpl-layout{grid-template-columns:minmax(0,1fr)}
+    .tpl-list{flex-direction:row;flex-wrap:wrap;max-height:none;overflow:visible}
+    .tpl-cat{flex:1 0 100%;margin-top:8px}
+    .tpl-item{width:auto;flex:1 1 150px}
+  }
+  @media (prefers-reduced-motion:reduce){.toast{transition:none}.btn:active{transform:none}}
+  @media (max-width:980px){
+    .check-grid,.sel-grid,.rt-grid,.exec-grid{grid-template-columns:minmax(0,1fr)}
+    .sticky{position:static}
+    #cmdInput{min-height:260px}
+  }
+  @media (max-width:720px){
+    .app{grid-template-columns:minmax(0,1fr)}
+    .side{display:grid;grid-template-columns:1fr 1fr;border-right:none;border-bottom:2px solid var(--line-dark);
+      padding:10px 10px;gap:6px}
+    .side .logo{grid-column:1/-1;padding:0 2px 2px;font-size:17px}
+    .side .logo small{display:none}
+    .nav-btn{width:auto;padding:8px 9px;font-size:13px;justify-content:center}
+    .node .nhead .bdesc{display:none}
+    .nav-btn svg{display:none}
+    .side .foot{display:none}
+    main{padding:16px 12px 60px}
+    h1{font-size:22px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side" aria-label="モード">
+    <div class="logo">コマンドアシスト<small>MINECRAFT BEDROCK</small></div>
+    <button class="nav-btn on" data-mode="check">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="2" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 9.5 8 12.5 13.5 5.5" fill="none" stroke="#57c93e" stroke-width="2.4"/></svg>
+      構文チェック</button>
+    <button class="nav-btn" data-mode="selector">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9" r="2.2" fill="#57c93e"/></svg>
+      セレクタビルダー</button>
+    <button class="nav-btn" data-mode="rawtext">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="3" width="14" height="4" fill="#e8b93c"/><rect x="2" y="8" width="10" height="4" fill="#4da3e8"/><rect x="2" y="13" width="12" height="3" fill="#57c93e"/></svg>
+      rawtextビルダー</button>
+    <button class="nav-btn" data-mode="execute">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3h5v5H3zM10 10h5v5h-5z" fill="#c792ea"/><path d="M8 5.5h4.5V10" fill="none" stroke="#57c93e" stroke-width="2"/></svg>
+      executeビルダー</button>
+    <div class="foot">rawtextの分岐・三項演算は<br><a href="https://github.com/remiria1315/rawtext-builder" target="_blank" rel="noopener">remiria1315/rawtext-builder</a> 方式
+      <span class="unofficial">非公式のファンツールです。Mojang / Microsoft の公式サイトではありません。</span>
+    </div>
+  </nav>
+
+  <main>
+    <!-- ================= 構文チェック ================= -->
+    <section class="mode on" id="mode-check">
+      <h1>構文チェック</h1>
+      <p class="lede">コマンド列を貼ると1行ずつ検査します。括弧・セレクタ引数・rawtext JSON・executeの並び・§コードまで見ます。# から始まる行はコメント扱い。下のテンプレート集から定番システムをそのまま挿入できます。</p>
+      <div class="check-grid">
+        <div class="panel">
+          <h2>コマンド列<span class="sp"></span>
+            <button class="btn dark small" id="sampleBtn">サンプルに戻す</button>
+            <button class="btn dark small" id="clearBtn">クリア</button>
+          </h2>
+          <div class="editor">
+            <pre class="hl" aria-hidden="true"><code id="hlCode"></code></pre>
+            <textarea id="cmdInput" spellcheck="false" aria-label="コマンド列"></textarea>
+          </div>
+          <div class="legend" aria-hidden="true">
+            <span class="tk-cmd">コマンド</span><span class="tk-exec">execute</span>
+            <span class="tk-sel">@セレクタ</span><span class="tk-key">引数キー</span>
+            <span class="tk-num">数値・範囲</span><span class="tk-str">"文字列"</span>
+            <span class="tk-jkey">"JSONキー"</span><span class="tk-fmt">%%%%s</span>
+            <span class="tk-comment">#コメント</span>
+          </div>
+          <div class="hint" id="cmdHint">1行目のコマンド名を打つと、ここに使い方のヒントが出ます。</div>
+        </div>
+        <div>
+          <div class="row" style="margin-bottom:12px" id="summaryRow"></div>
+          <div id="results"></div>
+        </div>
+      </div>
+      <div class="panel" id="tplPanel" style="margin-top:16px">
+        <h2>テンプレート集<span class="sp"></span>
+          <span class="chip" id="tplCount"></span>
+        </h2>
+        <div class="row" style="margin-bottom:14px">
+          <div class="grow" style="min-width:200px">
+            <label class="f" for="tplSearch">検索</label>
+            <input type="text" id="tplSearch" placeholder="join / sphere / スニーク / logic …">
+          </div>
+        </div>
+        <div class="tpl-layout">
+          <div class="tpl-list" id="tplList" role="listbox" aria-label="テンプレート一覧"></div>
+          <div class="tpl-detail" id="tplDetail"></div>
+        </div>
+        <div class="hint" style="margin-top:12px">出典は各テンプレートのリンク先（Bedrock Wiki）です。挿入した列はそのまま構文チェックに掛かるので、例のコマンド部分を自分のものに差し替えてください。順序が意味を持つシステムが多いので、行の並びは変えないのが安全です。</div>
+      </div>
+    </section>
+
+    <!-- ================= セレクタ ================= -->
+    <section class="mode" id="mode-selector">
+      <h1>セレクタビルダー</h1>
+      <p class="lede">条件を組み立てるとセレクタ文字列になります。空欄の項目は出力されません。</p>
+      <div class="sel-grid">
+        <div>
+          <div class="panel">
+            <h2>対象</h2>
+            <div class="base-pick" id="basePick"></div>
+          </div>
+          <div class="panel">
+            <h2>基本条件</h2>
+            <div class="fields">
+              <div><label class="f" for="selType">type（エンティティ種別）</label><input type="text" id="selType" placeholder="zombie / player"></div>
+              <div><label class="f" for="selName">name</label><input type="text" id="selName" placeholder="プレイヤー名"></div>
+              <div><label class="f" for="selFamily">family</label><input type="text" id="selFamily" placeholder="monster / undead"></div>
+              <div><label class="f" for="selM">m（ゲームモード）</label>
+                <select id="selM" style="width:100%">
+                  <option value="">指定なし</option><option value="s">s サバイバル</option>
+                  <option value="c">c クリエイティブ</option><option value="a">a アドベンチャー</option>
+                  <option value="sp">sp スペクテイター</option>
+                  <option value="!s">!s サバイバル以外</option><option value="!c">!c クリエイティブ以外</option>
+                </select></div>
+              <div><label class="f" for="selC">c（上限数・負で遠い順）</label><input type="number" id="selC" placeholder="1"></div>
+              <div><label class="f" for="selR">r（半径・以下）</label><input type="number" id="selR" step="any" placeholder="10"></div>
+              <div><label class="f" for="selRm">rm（半径・以上）</label><input type="number" id="selRm" step="any" placeholder="3"></div>
+              <div><label class="f" for="selL">l（レベル以下）</label><input type="number" id="selL" placeholder="30"></div>
+              <div><label class="f" for="selLm">lm（レベル以上）</label><input type="number" id="selLm" placeholder="10"></div>
+              <div><label class="f" for="selRx">rx / rxm（縦回転）</label>
+                <div class="row" style="gap:6px"><input type="number" id="selRx" class="grow" placeholder="rx"><input type="number" id="selRxm" class="grow" placeholder="rxm"></div></div>
+              <div><label class="f" for="selRy">ry / rym（横回転）</label>
+                <div class="row" style="gap:6px"><input type="number" id="selRy" class="grow" placeholder="ry"><input type="number" id="selRym" class="grow" placeholder="rym"></div></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h2>座標・範囲</h2>
+            <div class="fields">
+              <div><label class="f" for="selX">x</label><input type="text" id="selX" placeholder="~ / 100"></div>
+              <div><label class="f" for="selY">y</label><input type="text" id="selY" placeholder="~1.5"></div>
+              <div><label class="f" for="selZ">z</label><input type="text" id="selZ" placeholder="~"></div>
+              <div><label class="f" for="selDx">dx</label><input type="number" id="selDx" step="any" placeholder="0"></div>
+              <div><label class="f" for="selDy">dy</label><input type="number" id="selDy" step="any" placeholder="0"></div>
+              <div><label class="f" for="selDz">dz</label><input type="number" id="selDz" step="any" placeholder="0"></div>
+            </div>
+            <div class="hint">dx/dy/dz は x/y/z からの直方体範囲。スニーク検知の <span style="font-family:var(--mono)">dx=0,y=~1.5</span> みたいな使い方もそのまま組めます。</div>
+          </div>
+          <div class="panel">
+            <h2>tag<span class="sp"></span><button class="btn green small" id="addTagBtn">+ tag追加</button></h2>
+            <div id="tagRows"></div>
+          </div>
+          <div class="panel">
+            <h2>scores<span class="sp"></span><button class="btn green small" id="addScoreBtn">+ scores追加</button></h2>
+            <div id="scoreRows"></div>
+            <div class="hint">範囲は <span style="font-family:var(--mono)">1..</span> / <span style="font-family:var(--mono)">..0</span> / <span style="font-family:var(--mono)">2..5</span> / 数字そのまま（完全一致）。</div>
+          </div>
+          <div class="panel">
+            <h2>hasitem<span class="sp"></span><button class="btn green small" id="addItemBtn">+ hasitem追加</button></h2>
+            <div id="itemRows"></div>
+            <div class="hint">quantity=0 は「そのスロットが空」の判定に使えます。</div>
+          </div>
+        </div>
+        <div class="sticky">
+          <div class="panel">
+            <h2>セレクタ<span class="sp"></span><button class="btn green small" data-copy="selOut">コピー</button></h2>
+            <pre class="out" id="selOut">@a</pre>
+            <div class="row" style="margin-top:12px">
+              <button class="btn dark small" id="selToCheck">構文チェックで試す</button>
+              <button class="btn dark small" id="selToRawtext">rawtextの対象にする</button>
+            </div>
+            <div class="hint" id="selNote"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= rawtext ================= -->
+    <section class="mode" id="mode-rawtext">
+      <h1>rawtextビルダー</h1>
+      <p class="lede">ノードを並べて tellraw / titleraw を組み立てます。branch は <span style="font-family:var(--mono)">%%%%s</span> 分岐（スコア1で1番目、2で2番目…、最大9個まで）、ternary はその2択版、branch 9+ は棚×要素の入れ子で最大81個まで分岐できます。</p>
+      <div class="rt-grid">
+        <div>
+          <div class="panel">
+            <h2>コマンド設定</h2>
+            <div class="row">
+              <div><label class="f">種類</label>
+                <span class="seg" id="cmdSeg">
+                  <button data-v="titleraw" class="on">titleraw</button><button data-v="tellraw">tellraw</button>
+                </span></div>
+              <div id="titleTypeWrap"><label class="f">表示位置</label>
+                <span class="seg" id="titleSeg">
+                  <button data-v="actionbar" class="on">actionbar</button><button data-v="title">title</button><button data-v="subtitle">subtitle</button>
+                </span></div>
+              <div class="grow" style="min-width:170px"><label class="f" for="rtTarget">対象セレクタ</label>
+                <input type="text" id="rtTarget" value="@a" style="font-family:var(--mono)"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h2>ノード</h2>
+            <div id="rootNodes"></div>
+            <div class="addbar" id="rootAdd"></div>
+          </div>
+          <details class="panel">
+            <summary>JSONから読み込む</summary>
+            <p class="hint" style="margin:10px 0">既存の rawtext JSON（コマンド全体でもOK）を貼るとノードに分解します。%%%%s分岐と %sグループも元の形に戻します。</p>
+            <textarea id="importText" rows="5" spellcheck="false" placeholder='{"rawtext":[{"text":"こんにちは"}]}'></textarea>
+            <div class="row" style="margin-top:10px">
+              <button class="btn green small" id="importBtn">読み込む</button>
+              <span class="hint" id="importMsg" style="margin:0"></span>
+            </div>
+          </details>
+        </div>
+        <div class="sticky">
+          <div class="panel">
+            <h2>プレビュー</h2>
+            <div class="preview"><div class="pv" id="preview"></div></div>
+            <div id="simWrap" style="margin-top:14px"></div>
+            <div class="hint" id="previewNote"></div>
+          </div>
+          <div class="panel">
+            <h2>コマンド<span class="sp"></span><button class="btn green small" data-copy="rtCmdOut">コピー</button></h2>
+            <pre class="out" id="rtCmdOut"></pre>
+            <div class="row" style="margin-top:12px">
+              <button class="btn dark small" id="rtToCheck">構文チェックで試す</button>
+              <span class="chip" id="rtLen"></span>
+            </div>
+          </div>
+          <div class="panel">
+            <h2>rawtext JSON<span class="sp"></span><button class="btn green small" data-copy="rtJsonOut">コピー</button></h2>
+            <pre class="out" id="rtJsonOut"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= execute ================= -->
+    <section class="mode" id="mode-execute">
+      <h1>executeビルダー</h1>
+      <p class="lede">サブコマンドをブロックで並べて <span style="font-family:var(--mono)">execute ... run ...</span> を組み立てます。セレクタ欄にはセレクタビルダーの現在の内容をそのまま入れられます。</p>
+      <div class="exec-grid">
+        <div>
+          <div class="panel">
+            <h2>サブコマンド<span class="sp"></span>
+              <button class="btn dark small" id="execSampleBtn">サンプルに戻す</button>
+              <button class="btn dark small" id="execClearBtn">全部消す</button>
+            </h2>
+            <div id="execBlocks"></div>
+            <div class="exec-addbar" id="execAddCond"></div>
+            <div class="exec-addbar" id="execAddPos"></div>
+          </div>
+          <div class="panel">
+            <h2>run の後ろ</h2>
+            <label class="f" for="execRun">実行するコマンド（先頭の / は不要）</label>
+            <input type="text" id="execRun" list="runPresets" spellcheck="false"
+              placeholder="tag @s add sneaking" style="font-family:var(--mono)">
+            <datalist id="runPresets">
+              <option value="tag @s add "></option>
+              <option value="tag @s remove "></option>
+              <option value="scoreboard players add @s "></option>
+              <option value="scoreboard players set @s "></option>
+              <option value="say "></option>
+              <option value="tp @s ~ ~ ~"></option>
+              <option value="kill @s"></option>
+              <option value="effect @s speed 10 1"></option>
+              <option value="playsound random.levelup @s"></option>
+              <option value="setblock ~ ~-1 ~ minecraft:stone"></option>
+            </datalist>
+            <div class="row" style="margin-top:10px">
+              <button class="btn dark small" id="execRunFromRawtext">rawtextビルダーのコマンドを入れる</button>
+              <button class="btn dark small" id="execRunNested">executeを入れ子にする</button>
+            </div>
+          </div>
+          <details class="panel">
+            <summary>既存のexecuteを読み込む</summary>
+            <p class="hint" style="margin:10px 0">executeコマンドを貼るとブロックに分解します。</p>
+            <textarea id="execImportText" rows="3" spellcheck="false"
+              placeholder="execute as @a[tag=skill] if score @s ct matches 0 run tag @s add fire"></textarea>
+            <div class="row" style="margin-top:10px">
+              <button class="btn green small" id="execImportBtn">読み込む</button>
+              <span class="hint" id="execImportMsg" style="margin:0"></span>
+            </div>
+          </details>
+        </div>
+        <div class="sticky">
+          <div class="panel">
+            <h2>コマンド<span class="sp"></span><button class="btn green small" data-copy="execOut">コピー</button></h2>
+            <pre class="out" id="execOut"></pre>
+            <div class="row" style="margin-top:12px">
+              <button class="btn dark small" id="execToCheck">構文チェックで試す</button>
+              <span class="chip" id="execLen"></span>
+            </div>
+            <div class="val-msgs" id="execMsgs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="disclaimer">
+      <strong>非公式ツールです。</strong>このサイトは Mojang Studios / Microsoft の公式サイトではなく、両社とは関係ありません。承認・提携も受けていません。
+      <span class="en">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</span>
+    </footer>
+  </main>
+</div>
+<div class="toast" id="toast">コピーしました</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let toastTimer = 0;
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("show"), 1600);
+}
+function copyText(text){
+  const done = ()=>toast("コピーしました");
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, ()=>fallbackCopy(text, done));
+  } else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done){
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); done(); } catch(e){ toast("コピーできませんでした"); }
+  ta.remove();
+}
+document.querySelectorAll("[data-copy]").forEach(b=>{
+  b.addEventListener("click", ()=>copyText($(b.dataset.copy).textContent));
+});
+
+/* ---------- tabs ---------- */
+function switchMode(name){
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("on", b.dataset.mode===name));
+  document.querySelectorAll(".mode").forEach(m=>m.classList.toggle("on", m.id==="mode-"+name));
+}
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click", ()=>switchMode(b.dataset.mode)));
+
+/* ================================================================
+   構文チェック
+================================================================ */
+const COMMANDS = {
+  ability:"ability <player> <ability> <true|false>", aimassist:"aimassist <player> clear|<preset>",
+  alwaysday:"alwaysday [true|false]", camerashake:"camerashake add|stop ...",
+  clear:"clear [player] [item] [data] [maxCount]", clearspawnpoint:"clearspawnpoint [player]",
+  clone:"clone <begin> <end> <destination> [maskMode] [cloneMode]",
+  connect:"connect <serverUri>", damage:"damage <target> <amount> [cause] [damager]",
+  daylock:"daylock [true|false]", dialogue:"dialogue open|change <npc> <player> [scene]",
+  difficulty:"difficulty <difficulty>", effect:"effect <player> <effect> [seconds] [amplifier] [hideParticles]",
+  enchant:"enchant <player> <enchantment> [level]", event:"event entity <target> <event>",
+  execute:"execute <subcommands...> run <command>",
+  fill:"fill <from> <to> <block> [oldBlockHandling]", fog:"fog <player> push|pop|remove ...",
+  function:"function <name>", gamemode:"gamemode <mode> [player]",
+  gamerule:"gamerule <rule> [value]", give:"give <player> <item> [amount] [data] [components]",
+  help:"help [command]", hud:"hud <player> set|reset ...",
+  immutableworld:"immutableworld [true|false]", inputpermission:"inputpermission set|query ...",
+  kill:"kill [target]", list:"list", locate:"locate structure|biome <name>",
+  loot:"loot give|insert|spawn ...", me:"me <message>", mobevent:"mobevent <event> [true|false]",
+  msg:"msg <target> <message>", music:"music play|queue|stop ...",
+  particle:"particle <name> <position>", playanimation:"playanimation <entity> <animation> ...",
+  playsound:"playsound <sound> [player] [position] [volume] [pitch] [minVolume]",
+  recipe:"recipe give|take <player> <recipe>", reload:"reload",
+  replaceitem:"replaceitem entity|block <target> <slot> <slotId> <item> [amount] [data]",
+  ride:"ride <target> start_riding|stop_riding|evict_riders|summon_ride|summon_rider ...",
+  say:"say <message>", schedule:"schedule delay|clear ...",
+  scoreboard:"scoreboard objectives|players ...", scriptevent:"scriptevent <id> [message]",
+  setblock:"setblock <position> <block> [oldBlockHandling]",
+  setmaxplayers:"setmaxplayers <count>", setworldspawn:"setworldspawn [position]",
+  spawnpoint:"spawnpoint [player] [position]", spreadplayers:"spreadplayers <center> <distance> <range> <target>",
+  stopsound:"stopsound <player> [sound]", structure:"structure save|load|delete ...",
+  summon:"summon <entity> [position] [spawnEvent|name]",
+  tag:"tag <target> add|remove|list [name]", tell:"tell <target> <message>",
+  tellraw:"tellraw <target> <rawtext JSON>", testfor:"testfor <target>",
+  testforblock:"testforblock <position> <block>", testforblocks:"testforblocks <begin> <end> <destination>",
+  tickingarea:"tickingarea add|remove|list ...", time:"time set|add|query ...",
+  title:"title <player> title|subtitle|actionbar|clear|reset|times ...",
+  titleraw:"titleraw <player> title|subtitle|actionbar <rawtext JSON>",
+  toggledownfall:"toggledownfall", tp:"tp <target> <destination>",
+  transfer:"transfer <server> <port> [player]", w:"w <target> <message>",
+  weather:"weather clear|rain|thunder [duration]", whitelist:"whitelist add|remove|list ...",
+  worldbuilder:"worldbuilder", wsserver:"wsserver <serverUri>", xp:"xp <amount> [player]",
+  camera:"camera <player> set|clear|fade|shake ...", controlscheme:"controlscheme <player> set|clear ...",
+  gametest:"gametest run|runthis|runset|create|clearall ...", permission:"permission set|list ...",
+  place:"place feature|jigsaw|structure|template ...", damage2:""
+};
+delete COMMANDS.damage2;
+const MAX_BRANCHES = 9; /* branch(%%%%s)は9個までしか処理できない */
+const MAX_BIG_BRANCHES = 81; /* branch 9+ は棚9×要素9の入れ子で最大81個 */
+const SELECTOR_BASES = ["a","e","p","s","r","initiator"];
+const SELECTOR_KEYS = ["x","y","z","dx","dy","dz","r","rm","c","m","l","lm","rx","rxm","ry","rym",
+  "type","name","tag","scores","hasitem","family","has_property","haspermission","has_permission"];
+const REPEATABLE_KEYS = ["tag","scores","hasitem","family"];
+const HASITEM_KEYS = ["item","data","quantity","location","slot"];
+const SLOT_LOCATIONS = ["slot.armor.head","slot.armor.chest","slot.armor.legs","slot.armor.feet","slot.armor",
+  "slot.weapon.mainhand","slot.weapon.offhand","slot.hotbar","slot.inventory","slot.enderchest","slot.saddle","slot.chest"];
+const EXEC_SUBS = ["as","at","if","unless","positioned","rotated","facing","anchored","in","align","run"];
+const RANGE_RE = /^(-?\d+)?\.\.(-?\d+)?$|^-?\d+$/;
+
+function levenshtein(a,b){
+  const d = Array.from({length:a.length+1},(_,i)=>[i,...Array(b.length).fill(0)]);
+  for(let j=0;j<=b.length;j++) d[0][j]=j;
+  for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++)
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[a.length][b.length];
+}
+function nearestCommand(name){
+  let best=null,bd=99;
+  for(const c of Object.keys(COMMANDS)){ const d=levenshtein(name,c); if(d<bd){bd=d;best=c;} }
+  return bd<=2?best:null;
+}
+/* 引用符の中を除いて括弧の対応を調べる */
+function bracketCheck(s){
+  const stack=[]; let inStr=false, escNext=false;
+  const pairs={"]":"[","}":"{"};
+  for(let i=0;i<s.length;i++){
+    const ch=s[i];
+    if(inStr){ if(escNext)escNext=false; else if(ch==="\\")escNext=true; else if(ch==='"')inStr=false; continue; }
+    if(ch==='"'){inStr=true;continue;}
+    if(ch==="["||ch==="{")stack.push({ch,i});
+    else if(ch==="]"||ch==="}"){
+      const top=stack.pop();
+      if(!top||top.ch!==pairs[ch])return{type:"extra",ch,i};
+    }
+  }
+  if(inStr)return{type:"quote"};
+  if(stack.length)return{type:"unclosed",ch:stack[stack.length-1].ch,i:stack[stack.length-1].i,count:stack.length};
+  return null;
+}
+/* トップレベルのカンマで分割（{}[]""の中は無視） */
+function splitTop(s){
+  const parts=[]; let depth=0,inStr=false,escNext=false,start=0;
+  for(let i=0;i<s.length;i++){
+    const ch=s[i];
+    if(inStr){ if(escNext)escNext=false; else if(ch==="\\")escNext=true; else if(ch==='"')inStr=false; continue; }
+    if(ch==='"')inStr=true;
+    else if(ch==="["||ch==="{")depth++;
+    else if(ch==="]"||ch==="}")depth--;
+    else if(ch===","&&depth===0){parts.push(s.slice(start,i));start=i+1;}
+  }
+  parts.push(s.slice(start));
+  return parts;
+}
+/* 空白で分割（[]{}""の中は無視） */
+function splitWords(s){
+  const words=[]; let depth=0,inStr=false,escNext=false,start=-1;
+  for(let i=0;i<s.length;i++){
+    const ch=s[i];
+    if(inStr){ if(escNext)escNext=false; else if(ch==="\\")escNext=true; else if(ch==='"')inStr=false; continue; }
+    if(ch==='"'){inStr=true;if(start<0)start=i;continue;}
+    if(ch==="["||ch==="{"){depth++;if(start<0)start=i;continue;}
+    if(ch==="]"||ch==="}"){depth--;continue;}
+    if(/\s/.test(ch)&&depth===0){ if(start>=0){words.push(s.slice(start,i));start=-1;} continue; }
+    if(start<0)start=i;
+  }
+  if(start>=0)words.push(s.slice(start));
+  return words;
+}
+function isNumber(v){ return /^-?\d+(\.\d+)?$/.test(v); }
+function isCoord(v){ return /^[~^]-?\d*(\.\d+)?$/.test(v)||isNumber(v); }
+function checkRange(v){
+  if(!RANGE_RE.test(v))return "範囲の書き方が不正です";
+  const m=v.match(/^(-?\d+)?\.\.(-?\d+)?$/);
+  if(m){
+    if(m[1]===undefined&&m[2]===undefined)return "範囲の両端が空です";
+    if(m[1]!==undefined&&m[2]!==undefined&&+m[1]>+m[2])return "範囲の下限が上限より大きいです（何にも一致しません）";
+  }
+  return null;
+}
+
+function checkSelector(sel, msgs){
+  const m = sel.match(/^@([a-z]+)(\[(.*)\])?$/s);
+  if(!m){ msgs.push({lv:"err",t:"セレクタの形が不正です: <code>"+esc(sel)+"</code>"}); return; }
+  const base=m[1];
+  if(!SELECTOR_BASES.includes(base)){
+    msgs.push({lv:"err",t:"未知のセレクタ <code>@"+esc(base)+"</code>（使えるのは @a @e @p @s @r @initiator）"});
+    return;
+  }
+  if(m[3]===undefined)return;
+  if(m[3].trim()===""){ msgs.push({lv:"warn",t:"<code>@"+base+"[]</code> の中身が空です。括弧ごと消せます"}); return; }
+  const seen={};
+  for(const part of splitTop(m[3])){
+    const p=part.trim();
+    if(p===""){ msgs.push({lv:"err",t:"セレクタ引数に空の要素があります（カンマの連続か末尾カンマ）"}); continue; }
+    const eq=p.indexOf("=");
+    if(eq<0){ msgs.push({lv:"err",t:"セレクタ引数 <code>"+esc(p)+"</code> に <code>=</code> がありません"}); continue; }
+    const key=p.slice(0,eq).trim(), val=p.slice(eq+1).trim();
+    if(!SELECTOR_KEYS.includes(key)){
+      msgs.push({lv:"err",t:"未知のセレクタ引数 <code>"+esc(key)+"</code>"});
+      continue;
+    }
+    if(seen[key]&&!REPEATABLE_KEYS.includes(key))
+      msgs.push({lv:"warn",t:"<code>"+key+"</code> が重複しています。後ろの値だけが効くか、エラーになります"});
+    seen[key]=true;
+    if(val===""){ msgs.push({lv:"err",t:"<code>"+key+"=</code> の値が空です"}); continue; }
+    switch(key){
+      case "x": case "y": case "z":
+        if(!isCoord(val))msgs.push({lv:"err",t:"<code>"+key+"="+esc(val)+"</code> は座標として読めません"});
+        break;
+      case "dx": case "dy": case "dz": case "r": case "rm":
+        if(!isNumber(val))msgs.push({lv:"err",t:"<code>"+key+"="+esc(val)+"</code> は数値である必要があります"});
+        else if((key==="r"||key==="rm")&&+val<0)msgs.push({lv:"err",t:"<code>"+key+"</code> に負の値は使えません"});
+        break;
+      case "c": case "l": case "lm":
+        if(!/^-?\d+$/.test(val))msgs.push({lv:"err",t:"<code>"+key+"="+esc(val)+"</code> は整数である必要があります"});
+        else if(key==="c"&&+val===0)msgs.push({lv:"warn",t:"<code>c=0</code> は誰にも一致しません"});
+        break;
+      case "rx": case "rxm":
+        if(!isNumber(val))msgs.push({lv:"err",t:"<code>"+key+"="+esc(val)+"</code> は数値である必要があります"});
+        else if(+val<-90||+val>90)msgs.push({lv:"warn",t:"<code>"+key+"="+esc(val)+"</code> は -90〜90 の範囲外です"});
+        break;
+      case "ry": case "rym":
+        if(!isNumber(val))msgs.push({lv:"err",t:"<code>"+key+"="+esc(val)+"</code> は数値である必要があります"});
+        break;
+      case "m":
+        if(!/^!?([0-5]|s|c|a|sp|survival|creative|adventure|spectator)$/.test(val))
+          msgs.push({lv:"err",t:"<code>m="+esc(val)+"</code> はゲームモードとして不正です（s/c/a/sp か 0〜5）"});
+        break;
+      case "tag":
+        if(/^!/.test(val)&&val.length===1)msgs.push({lv:"err",t:"<code>tag=!</code> の後ろにタグ名がありません"});
+        if(/\s/.test(val))msgs.push({lv:"err",t:"タグ名 <code>"+esc(val)+"</code> に空白は使えません"});
+        break;
+      case "scores": {
+        if(!/^\{.*\}$/.test(val)){msgs.push({lv:"err",t:"<code>scores</code> は <code>scores={objective=範囲}</code> の形です"});break;}
+        const inner=val.slice(1,-1).trim();
+        if(inner===""){msgs.push({lv:"err",t:"<code>scores={}</code> の中身が空です"});break;}
+        for(const sp of splitTop(inner)){
+          const s2=sp.trim(), e2=s2.indexOf("=");
+          if(e2<0){msgs.push({lv:"err",t:"scores の <code>"+esc(s2)+"</code> に <code>=</code> がありません"});continue;}
+          const obj=s2.slice(0,e2).trim(), rng=s2.slice(e2+1).trim();
+          if(!/^[\w:.-]+$/.test(obj))msgs.push({lv:"warn",t:"objective名 <code>"+esc(obj)+"</code> に使えない文字が含まれているかもしれません"});
+          const rerr=checkRange(rng.replace(/^!/,""));
+          if(rerr)msgs.push({lv:"err",t:"<code>"+esc(obj)+"="+esc(rng)+"</code> : "+rerr});
+        }
+        break;
+      }
+      case "hasitem": {
+        const items = val.startsWith("[") ? splitTop(val.slice(1,-1)) : [val];
+        for(const it of items){
+          const t=it.trim();
+          if(!/^\{.*\}$/.test(t)){msgs.push({lv:"err",t:"<code>hasitem</code> は <code>hasitem={item=...}</code> の形です"});continue;}
+          const inner=t.slice(1,-1).trim();
+          if(inner===""){msgs.push({lv:"err",t:"<code>hasitem={}</code> の中身が空です"});continue;}
+          let hasItemKey=false;
+          for(const hp of splitTop(inner)){
+            const h=hp.trim(), e3=h.indexOf("=");
+            if(e3<0){msgs.push({lv:"err",t:"hasitem の <code>"+esc(h)+"</code> に <code>=</code> がありません"});continue;}
+            const hk=h.slice(0,e3).trim(), hv=h.slice(e3+1).trim();
+            if(!HASITEM_KEYS.includes(hk)){msgs.push({lv:"err",t:"hasitem の未知のキー <code>"+esc(hk)+"</code>（item/data/quantity/location/slot）"});continue;}
+            if(hk==="item")hasItemKey=true;
+            if((hk==="data"||hk==="quantity"||hk==="slot")&&!/^-?\d+$/.test(hv))
+              msgs.push({lv:"err",t:"hasitem の <code>"+hk+"="+esc(hv)+"</code> は整数である必要があります"});
+            if(hk==="quantity"&&hv==="0")
+              msgs.push({lv:"info",t:"<code>quantity=0</code> は「そのスロットが空」の判定として働きます"});
+            if(hk==="location"&&!SLOT_LOCATIONS.includes(hv))
+              msgs.push({lv:"warn",t:"location <code>"+esc(hv)+"</code> は既知のスロット名ではありません"});
+          }
+          if(!hasItemKey)msgs.push({lv:"warn",t:"hasitem に <code>item=</code> がありません"});
+        }
+        break;
+      }
+    }
+  }
+  /* r と rm の大小 */
+  const args={};
+  for(const part of splitTop(m[3])){const e=part.indexOf("=");if(e>0)args[part.slice(0,e).trim()]=part.slice(e+1).trim();}
+  if(args.r!==undefined&&args.rm!==undefined&&isNumber(args.r)&&isNumber(args.rm)&&+args.rm>+args.r)
+    msgs.push({lv:"warn",t:"<code>rm</code> が <code>r</code> より大きいので誰にも一致しません"});
+  if(args.l!==undefined&&args.lm!==undefined&&+args.lm>+args.l)
+    msgs.push({lv:"warn",t:"<code>lm</code> が <code>l</code> より大きいので誰にも一致しません"});
+}
+function checkRawtextNode(node, msgs, path){
+  if(node===null||typeof node!=="object"||Array.isArray(node)){
+    msgs.push({lv:"err",t:path+" : rawtextの要素はオブジェクトである必要があります"});return;
+  }
+  const keys=Object.keys(node);
+  const known=["text","translate","with","score","selector","rawtext"];
+  for(const k of keys)if(!known.includes(k))
+    msgs.push({lv:"warn",t:path+" : 未知のキー <code>"+esc(k)+"</code>（text/translate/with/score/selector）"});
+  if("text" in node&&typeof node.text!=="string")
+    msgs.push({lv:"err",t:path+" : <code>text</code> は文字列である必要があります"});
+  if("score" in node){
+    const sc=node.score;
+    if(!sc||typeof sc!=="object"||!("name" in sc)||!("objective" in sc))
+      msgs.push({lv:"err",t:path+" : <code>score</code> には name と objective が必要です"});
+    else if(sc.name===""||sc.objective==="")
+      msgs.push({lv:"err",t:path+" : score の name / objective が空です"});
+  }
+  if("selector" in node&&typeof node.selector==="string")
+    checkSelector(node.selector, msgs);
+  if("rawtext" in node){
+    if(Array.isArray(node.rawtext))node.rawtext.forEach((n,i)=>checkRawtextNode(n,msgs,path+".rawtext["+i+"]"));
+    else msgs.push({lv:"err",t:path+" : <code>rawtext</code> は配列である必要があります"});
+  }
+  if("translate" in node){
+    if(typeof node.translate!=="string")
+      msgs.push({lv:"err",t:path+" : <code>translate</code> は文字列である必要があります"});
+    else if(node.translate==="%%%%s"){
+      const w=node.with;
+      if(!w||!Array.isArray(w.rawtext)||w.rawtext.length<2)
+        msgs.push({lv:"err",t:path+" : <code>%%%%s</code> 分岐には with.rawtext に [score, 候補...] が必要です"});
+      else{
+        if(!w.rawtext[0]||!("score" in w.rawtext[0]))
+          msgs.push({lv:"warn",t:path+" : <code>%%%%s</code> の先頭は score 要素のはずです（スコア値で候補を選ぶ仕組み）"});
+        else
+          msgs.push({lv:"info",t:path+" : %%%%s分岐（候補"+(w.rawtext.length-1)+"/"+MAX_BRANCHES+"件）。スコアが0以下・候補数超過だと何も表示されません"});
+        if(w.rawtext.length-1>MAX_BRANCHES)
+          msgs.push({lv:"err",t:path+" : branchの候補が"+(w.rawtext.length-1)+"件あります。branchは"+MAX_BRANCHES+"個までしか処理できないので、"+(MAX_BRANCHES+1)+"個目以降は表示されません"});
+        w.rawtext.forEach((n,i)=>checkRawtextNode(n,msgs,path+".with["+i+"]"));
+      }
+      return;
+    }
+    if("with" in node){
+      const w=node.with;
+      if(Array.isArray(w)){
+        w.forEach((v,i)=>{ if(typeof v!=="string")msgs.push({lv:"warn",t:path+" : with["+i+"] は文字列のはずです"}); });
+      }else if(w&&Array.isArray(w.rawtext)){
+        w.rawtext.forEach((n,i)=>checkRawtextNode(n,msgs,path+".with["+i+"]"));
+      }else msgs.push({lv:"err",t:path+" : <code>with</code> は配列か {rawtext:[...]} の形です"});
+    }
+  }
+  if(keys.length===0)msgs.push({lv:"warn",t:path+" : 空の要素 {} です"});
+}
+function checkJsonSegment(s, msgs){
+  /* "..." を含む最初の { からJSONとして読む */
+  let start=-1;
+  for(let i=0;i<s.length;i++){
+    if(s[i]==="{"&&(i===0||/\s/.test(s[i-1]))){start=i;break;}
+  }
+  if(start<0)return false;
+  const jsonText=s.slice(start).trim();
+  if(!jsonText.includes('"'))return false;
+  let obj;
+  try{ obj=JSON.parse(jsonText); }
+  catch(e){
+    msgs.push({lv:"err",t:"JSONが読めません: "+esc(e.message)});
+    if(/'/.test(jsonText))msgs.push({lv:"warn",t:"JSONの文字列はシングルクォートではなくダブルクォートで囲みます"});
+    return true;
+  }
+  if(obj&&Array.isArray(obj.rawtext)){
+    if(obj.rawtext.length===0)msgs.push({lv:"warn",t:"rawtext が空配列です。何も表示されません"});
+    obj.rawtext.forEach((n,i)=>checkRawtextNode(n,msgs,"rawtext["+i+"]"));
+  }else if(obj&&typeof obj==="object"){
+    msgs.push({lv:"warn",t:"JSONに <code>rawtext</code> キーがありません。tellraw/titleraw では {\"rawtext\":[...]} の形が必要です"});
+  }
+  return true;
+}
+/* 連結座標トークンを分解する: "~99999~~" -> ["~99999","~","~"]、"^^^1" -> ["^","^","^1"] */
+function splitCoordToken(tok){
+  const parts=[]; let rest=tok;
+  while(rest.length){
+    const m=rest.match(/^[~^]-?\d*(?:\.\d+)?|^-?\d+(?:\.\d+)?/);
+    if(!m||m[0]==="")return null;
+    parts.push(m[0]); rest=rest.slice(m[0].length);
+  }
+  return parts.length?parts:null;
+}
+/* words[i] から count 個分の座標を読み、次のindexを返す。読めなければ -1 */
+function consumeCoords(words,i,count){
+  let got=0;
+  while(got<count&&i<words.length){
+    const parts=splitCoordToken(words[i]);
+    if(!parts)return -1;
+    got+=parts.length; i++;
+  }
+  return got===count?i:-1;
+}
+function checkExecute(words, msgs){
+  /* words[0] === "execute" */
+  let i=1, sawRun=false;
+  while(i<words.length){
+    const w=words[i];
+    if(w==="run"){
+      sawRun=true;
+      if(i===words.length-1)msgs.push({lv:"err",t:"<code>run</code> の後ろに実行するコマンドがありません"});
+      else{
+        const sub=words[i+1].replace(/^\//,"");
+        if(!(sub in COMMANDS)){
+          const near=nearestCommand(sub);
+          msgs.push({lv:"err",t:"run の後ろの <code>"+esc(sub)+"</code> は未知のコマンドです"+(near?"（<code>"+near+"</code> の間違い？）":"")});
+        }
+        if(sub==="execute")checkExecute(words.slice(i+1),msgs);
+      }
+      break;
+    }
+    if(!EXEC_SUBS.includes(w)){
+      msgs.push({lv:"err",t:"execute のサブコマンド <code>"+esc(w)+"</code> は不正です（as/at/if/unless/positioned/rotated/facing/anchored/in/align/run）"});
+      break;
+    }
+    if(w==="as"||w==="at"){
+      if(i+1>=words.length||EXEC_SUBS.includes(words[i+1]))
+        msgs.push({lv:"err",t:"<code>"+w+"</code> の後ろにセレクタが必要です"});
+      i+=2;
+    }else if(w==="if"||w==="unless"){
+      const kind=words[i+1];
+      if(!["entity","score","block","blocks"].includes(kind)){
+        msgs.push({lv:"err",t:"<code>"+w+"</code> の後ろは entity / score / block / blocks のいずれかです"});
+        break;
+      }
+      if(kind==="entity")i+=3;
+      else if(kind==="block"){
+        const ni=consumeCoords(words,i+2,3);
+        if(ni<0){msgs.push({lv:"err",t:"<code>"+w+" block</code> の座標が読めません"});break;}
+        i=ni+1; /* ブロックID */
+        if(words[i]&&words[i].startsWith("["))i++; /* ブロック状態 */
+      }
+      else if(kind==="blocks"){
+        const ni=consumeCoords(words,i+2,9);
+        if(ni<0){msgs.push({lv:"err",t:"<code>"+w+" blocks</code> の座標が読めません（開始・終了・比較先で9個）"});break;}
+        i=ni;
+        if(words[i]==="all"||words[i]==="masked")i++;
+      }
+      else{ /* score */
+        const rest=words.slice(i+2);
+        const mi=rest.indexOf("matches");
+        if(mi>=0){
+          const rng=rest[mi+1];
+          if(rng===undefined)msgs.push({lv:"err",t:"<code>matches</code> の後ろに範囲が必要です"});
+          else{const rerr=checkRange(rng);if(rerr)msgs.push({lv:"err",t:"<code>matches "+esc(rng)+"</code> : "+rerr});}
+          i+=2+mi+2;
+        }else{
+          const ops=["<","<=","=",">=",">"];
+          if(!ops.some(op=>rest.includes(op)))
+            msgs.push({lv:"err",t:"score条件には <code>matches 範囲</code> か比較演算子（&lt; &lt;= = &gt;= &gt;）が必要です"});
+          i+=7;
+        }
+      }
+    }else if(w==="positioned"){
+      if(words[i+1]==="as")i+=3;
+      else{
+        const ni=consumeCoords(words,i+1,3);
+        if(ni<0){msgs.push({lv:"err",t:"<code>positioned</code> の座標が読めません"});break;}
+        i=ni;
+      }
+    }else if(w==="rotated"){
+      if(words[i+1]==="as")i+=3;
+      else{
+        const ni=consumeCoords(words,i+1,2);
+        if(ni<0){msgs.push({lv:"err",t:"<code>rotated</code> の角度が読めません"});break;}
+        i=ni;
+      }
+    }else if(w==="facing"){
+      if(words[i+1]==="entity"){
+        i+=3;
+        if(words[i]==="eyes"||words[i]==="feet")i++;
+      }else{
+        const ni=consumeCoords(words,i+1,3);
+        if(ni<0){msgs.push({lv:"err",t:"<code>facing</code> の座標が読めません"});break;}
+        i=ni;
+      }
+    }else if(w==="anchored"||w==="in"||w==="align"){
+      if(i+1>=words.length)msgs.push({lv:"err",t:"<code>"+w+"</code> の後ろに値が必要です"});
+      i+=2;
+    }else i++;
+  }
+  if(!sawRun&&words.length>1)
+    msgs.push({lv:"err",t:"execute に <code>run</code> がありません（旧構文は現行バージョンでは使えません）"});
+}
+function checkLine(raw){
+  const msgs=[];
+  const line=raw.trim();
+  if(line==="")return{kind:"blank",msgs};
+  if(line.startsWith("#"))return{kind:"comment",msgs:[{lv:"info",t:"コメント行"}]};
+  const bc=bracketCheck(line);
+  if(bc){
+    if(bc.type==="quote")msgs.push({lv:"err",t:"ダブルクォートが閉じていません"});
+    else if(bc.type==="unclosed")msgs.push({lv:"err",t:"<code>"+bc.ch+"</code> が閉じていません（"+(bc.i+1)+"文字目から、未閉鎖"+bc.count+"個）"});
+    else msgs.push({lv:"err",t:"対応する開き括弧のない <code>"+bc.ch+"</code> があります（"+(bc.i+1)+"文字目）"});
+  }
+  /* §コード */
+  const sectionRe=/§(.)/g; let sm;
+  while((sm=sectionRe.exec(line))!==null){
+    /* text末尾の § は後続の分岐が色コード文字を補う書き方なので正常 */
+    if(sm[1]==='"')continue;
+    if(!/[0-9a-fk-or]/i.test(sm[1]))
+      msgs.push({lv:"warn",t:"<code>§"+esc(sm[1])+"</code> は有効な装飾コードではありません（0-9, a-f, k-o, r）"});
+  }
+  const body=line.replace(/^\//,"");
+  const words=splitWords(body);
+  if(words.length===0)return{kind:"blank",msgs};
+  const cmd=words[0].toLowerCase();
+  if(!(cmd in COMMANDS)){
+    const near=nearestCommand(cmd);
+    msgs.push({lv:"err",t:"未知のコマンド <code>"+esc(words[0])+"</code>"+(near?"（<code>"+near+"</code> の間違い？）":"")});
+  }
+  /* セレクタ全部（hasitem=[{...}] のようなネスト括弧も対応する ] まで読む） */
+  const jsonStart=body.search(/\s\{"/);
+  const selRe=/@[a-z]+/g; let selm;
+  while((selm=selRe.exec(body))!==null){
+    if(jsonStart>=0&&selm.index>jsonStart)continue; /* JSON内の @ は score name 等 */
+    let end=selm.index+selm[0].length;
+    if(body[end]==="["){
+      let depth=0,inStr=false;
+      for(let j=end;j<body.length;j++){
+        const ch=body[j];
+        if(inStr){if(ch==="\\")j++;else if(ch==='"')inStr=false;continue;}
+        if(ch==='"')inStr=true;
+        else if(ch==="["||ch==="{")depth++;
+        else if(ch==="]"||ch==="}"){depth--;if(depth===0){end=j+1;break;}}
+        if(j===body.length-1)end=body.length;
+      }
+      selRe.lastIndex=end;
+    }
+    checkSelector(body.slice(selm.index,end),msgs);
+  }
+  /* JSON */
+  const hasJson=checkJsonSegment(body,msgs);
+  if((cmd==="tellraw"||cmd==="titleraw")&&!hasJson)
+    msgs.push({lv:"err",t:"<code>"+cmd+"</code> には rawtext JSON が必要です"});
+  if(cmd==="titleraw"&&words[2]&&!["title","subtitle","actionbar"].includes(words[2]))
+    msgs.push({lv:"err",t:"titleraw の表示位置 <code>"+esc(words[2])+"</code> は title / subtitle / actionbar のいずれかです"});
+  if(cmd==="execute")checkExecute(words,msgs);
+  if(cmd==="scoreboard"){
+    if(words[1]==="players"&&["set","add","remove"].includes(words[2])){
+      const last=words[words.length-1];
+      if(!/^-?\d+$/.test(last))msgs.push({lv:"err",t:"scoreboard players "+words[2]+" の最後は整数である必要があります: <code>"+esc(last)+"</code>"});
+    }
+    if(words[1]==="players"&&words[2]==="operation"){
+      const op=words[5];
+      if(!["+=","-=","*=","/=","%=","=","<",">","><"].includes(op))
+        msgs.push({lv:"err",t:"scoreboard players operation の演算子 <code>"+esc(op||"（なし）")+"</code> は += -= *= /= %= = &lt; &gt; &gt;&lt; のいずれかです"});
+      if(words.length<8)
+        msgs.push({lv:"err",t:"scoreboard players operation は <code>operation 対象 objective 演算子 対象 objective</code> の形です"});
+    }
+    if(words[1]&&!["objectives","players"].includes(words[1]))
+      msgs.push({lv:"err",t:"scoreboard の後ろは objectives / players です"});
+  }
+  if(cmd==="tag"&&words[2]&&!["add","remove","list"].includes(words[2]))
+    msgs.push({lv:"err",t:"tag の操作 <code>"+esc(words[2])+"</code> は add / remove / list のいずれかです"});
+  if(cmd==="tag"&&(words[2]==="add"||words[2]==="remove")&&!words[3])
+    msgs.push({lv:"err",t:"tag "+words[2]+" にはタグ名が必要です"});
+  if(line.length>512)
+    msgs.push({lv:"warn",t:"コマンドが"+line.length+"文字あります。チャット入力の上限（512文字）を超えるので、コマンドブロックか function に入れてください"});
+  return{kind:"cmd",cmd,msgs};
+}
+/* ================================================================
+   シンタックスハイライター
+================================================================ */
+const MC_COLORS={"0":"#000000","1":"#0000aa","2":"#00aa00","3":"#00aaaa","4":"#aa0000","5":"#aa00aa",
+  "6":"#ffaa00","7":"#aaaaaa","8":"#555555","9":"#5555ff","a":"#55ff55","b":"#55ffff","c":"#ff5555",
+  "d":"#ff55ff","e":"#ffff55","f":"#ffffff","g":"#ddd605","h":"#e3d4d1","i":"#cecaca","j":"#443a3b",
+  "m":"#971607","n":"#b4684d","p":"#deb12d","q":"#47a036","s":"#2cbaa8","t":"#21497b","u":"#9a5cc6"};
+const HL_KEYWORDS=new Set(["entity","score","block","blocks","matches","add","remove","list","set",
+  "objectives","players","title","subtitle","actionbar","true","false","eyes","feet","all","masked",
+  "overworld","nether","the_end","null","replace","keep","destroy","hollow","outline","filtered"]);
+const span=(cls,text)=>'<span class="'+cls+'">'+esc(text)+"</span>";
+/* 文字列の中身: §コードと %%%%s / %s を色付け */
+function hlStringInner(s){
+  let out="",i=0,buf="";
+  const flush=()=>{if(buf){out+=esc(buf);buf="";}};
+  while(i<s.length){
+    if(s[i]==="§"&&i+1<s.length){
+      flush();
+      const code=s[i+1].toLowerCase();
+      const col=MC_COLORS[code];
+      out+='<span class="tk-sec"'+(col?' style="color:'+col+'"':"")+">"+esc(s.slice(i,i+2))+"</span>";
+      i+=2;continue;
+    }
+    const pct=s.slice(i).match(/^%%(?:%%)?s|^%%/);
+    if(pct){flush();out+=span("tk-fmt",pct[0]);i+=pct[0].length;continue;}
+    buf+=s[i];i++;
+  }
+  flush();
+  return out;
+}
+/* セレクタ [...] の中身 */
+function hlSelectorArgs(s){
+  let out="",i=0;
+  while(i<s.length){
+    const rest=s.slice(i);
+    let m;
+    if((m=rest.match(/^\s+/))){out+=esc(m[0]);}
+    else if((m=rest.match(/^"(?:\\.|[^"\\])*"/))){
+      out+='<span class="tk-str">"'+hlStringInner(m[0].slice(1,-1))+'"</span>';
+    }
+    else if((m=rest.match(/^!/))){out+=span("tk-neg","!");}
+    else if((m=rest.match(/^[~^]-?\d*(?:\.\d+)?|^-?\d+\.\.-?\d*|^\.\.-?\d+|^-?\d+(?:\.\d+)?/))){
+      out+=span("tk-num",m[0]);
+    }
+    else if((m=rest.match(/^[A-Za-z_][\w-]*(?:\.[\w-]+)*/))){
+      const after=rest.slice(m[0].length);
+      out+=span(/^\s*=/.test(after)?"tk-key":"tk-val",m[0]);
+    }
+    else if((m=rest.match(/^[{}[\],=]/))){out+=span(m[0]==="="?"tk-op":"tk-punct",m[0]);}
+    else{m=[rest[0]];out+=esc(m[0]);}
+    i+=m[0].length;
+  }
+  return out;
+}
+function highlightCommand(line){
+  const trimmed=line.trimStart();
+  if(trimmed.startsWith("#")){
+    const lead=line.slice(0,line.length-trimmed.length);
+    return esc(lead)+span("tk-comment",trimmed);
+  }
+  let out="",i=0,firstWord=true,afterRun=false,inExecute=false;
+  while(i<line.length){
+    const rest=line.slice(i);
+    let m;
+    if((m=rest.match(/^\s+/))){out+=esc(m[0]);}
+    else if((m=rest.match(/^"(?:\\.|[^"\\])*"/))){
+      const isKey=/^\s*:/.test(rest.slice(m[0].length));
+      out+=isKey?span("tk-jkey",m[0])
+        :'<span class="tk-str">"'+hlStringInner(m[0].slice(1,-1))+'"</span>';
+      firstWord=false;
+    }
+    else if((m=rest.match(/^@[a-z]+/))){
+      out+=span("tk-sel",m[0]);
+      i+=m[0].length;
+      if(line[i]==="["){
+        /* 対応する ] まで（ネスト・文字列考慮） */
+        let depth=0,inStr=false,j=i;
+        for(;j<line.length;j++){
+          const ch=line[j];
+          if(inStr){if(ch==="\\")j++;else if(ch==='"')inStr=false;continue;}
+          if(ch==='"')inStr=true;
+          else if(ch==="["||ch==="{")depth++;
+          else if(ch==="]"||ch==="}"){depth--;if(depth===0)break;}
+        }
+        const inner=line.slice(i+1,Math.min(j,line.length));
+        out+=span("tk-punct","[")+hlSelectorArgs(inner);
+        if(j<line.length)out+=span("tk-punct","]");
+        i=j<line.length?j+1:line.length;
+      }
+      firstWord=false;afterRun=false;
+      continue;
+    }
+    else if(rest[0]==="§"&&rest.length>1){
+      const code=rest[1].toLowerCase(),col=MC_COLORS[code];
+      out+='<span class="tk-sec"'+(col?' style="color:'+col+'"':"")+">"+esc(rest.slice(0,2))+"</span>";
+      m=[rest.slice(0,2)];firstWord=false;
+    }
+    else if((m=rest.match(/^[~^]-?\d*(?:\.\d+)?|^-?\d+\.\.-?\d*|^\.\.-?\d+|^-?\d+(?:\.\d+)?/))){
+      out+=span("tk-num",m[0]);firstWord=false;afterRun=false;
+    }
+    else if((m=rest.match(/^(\+=|-=|\*=|\/=|%=|><|<=|>=|<|>|=)/))){
+      out+=span("tk-op",m[0]);firstWord=false;
+    }
+    else if((m=rest.match(/^[A-Za-z_][\w-]*(?:[.:][\w-]+)*/))){
+      const w=m[0],lw=w.toLowerCase();
+      if(firstWord||afterRun){
+        out+=span(lw in COMMANDS?"tk-cmd":"tk-cmd-unknown",w);
+        if(firstWord)inExecute=(lw==="execute");
+        else if(lw!=="execute")inExecute=false;
+        firstWord=false;afterRun=false;
+      }else if(inExecute&&EXEC_SUBS.includes(lw)){
+        out+=span("tk-exec",w);
+        if(lw==="run")afterRun=true;
+      }else if(HL_KEYWORDS.has(lw)){
+        out+=span("tk-kw",w);
+      }else if(/[.:]/.test(w)){
+        out+=span("tk-id",w);
+      }else out+=esc(w);
+    }
+    else if((m=rest.match(/^[{}[\](),:]/))){
+      out+=span("tk-punct",m[0]);firstWord=false;
+    }
+    else if(rest[0]==="/"&&firstWord){
+      out+=span("tk-punct","/");m=["/"];
+    }
+    else if((m=rest.match(/^[^\s"@§~^<>=A-Za-z_{}\[\](),:\/!]+/))){
+      out+=esc(m[0]);firstWord=false;afterRun=false;
+    }
+    else{m=[rest[0]];out+=esc(m[0]);firstWord=false;}
+    i+=m[0].length;
+  }
+  return out;
+}
+function highlightText(text){
+  return text.split("\n").map(highlightCommand).join("\n");
+}
+function syncHighlight(){
+  const ta=$("cmdInput");
+  $("hlCode").innerHTML=highlightText(ta.value)+" ";
+  syncHighlightScroll();
+}
+function syncHighlightScroll(){
+  const ta=$("cmdInput");
+  $("hlCode").style.transform="translate("+(-ta.scrollLeft)+"px,"+(-ta.scrollTop)+"px)";
+}
+$("cmdInput").addEventListener("scroll",syncHighlightScroll);
+
+const SAMPLE_COMMANDS = [
+"# スニーク検知",
+"execute as @a[tag=sneaking,tag=!sneak] run tag @s add sneak",
+"tag @a remove sneaking",
+"execute as @a at @s unless entity @s[dx=0,y=~1.5] if entity @s[dx=0,y=~1.4] run tag @s add sneaking",
+"tag @a[tag=!sneaking] remove sneak",
+"",
+"# スキル発動",
+"tag @a remove skill",
+"tag @a remove fire",
+"execute as @a[hasitem={item=nether_star,location=slot.weapon.mainhand,data=1,quantity=1}] run tag @s add skill",
+"clear @a[tag=skill] nether_star 1 2",
+"replaceitem entity @a[tag=skill] slot.weapon.offhand 0 nether_star 1 1",
+"execute as @a if score @s ct matches 1.. run scoreboard players remove @s ct 1",
+"scoreboard players set @a hasct 2",
+"execute as @a if score @s ct matches 0 run scoreboard players set @s hasct 1",
+"execute as @a[scores={hasct=1},tag=skill] run tag @s add fire",
+"",
+"# 表示",
+'titleraw @a actionbar {"rawtext":[{"text":"§"},{"translate":"%%%%s","with":{"rawtext":[{"score":{"name":"*","objective":"skill"}},{"text":"8スキルなし(A)"},{"text":"b挨拶"},{"text":"cスキルC"},{"text":"dスキルD"},{"text":"eスキルE"},{"text":"fスキルF"}]}},{"text":"§r | ct: §"},{"translate":"%%%%s","with":{"rawtext":[{"score":{"name":"*","objective":"hasct"}},{"text":"a"},{"text":"c"}]}},{"score":{"name":"*","objective":"ct"}}]}'
+].join("\n");
+function runCheck(){
+  syncHighlight();
+  const text=$("cmdInput").value;
+  const lines=text.split("\n");
+  let nErr=0,nWarn=0,nOk=0;
+  const html=[];
+  lines.forEach((raw,idx)=>{
+    const r=checkLine(raw);
+    if(r.kind==="blank")return;
+    const errs=r.msgs.filter(m=>m.lv==="err").length;
+    const warns=r.msgs.filter(m=>m.lv==="warn").length;
+    if(errs)nErr++; if(warns)nWarn++;
+    if(r.kind==="cmd"&&errs===0&&warns===0)nOk++;
+    const lv=errs?"err":warns?"warn":(r.kind==="comment"?"info":"ok");
+    let msgsHtml="";
+    if(r.msgs.length){
+      msgsHtml='<div class="msgs">'+r.msgs.map(m=>
+        '<div class="msg"><span class="dot '+m.lv+'"></span><span>'+m.t+"</span></div>").join("")+"</div>";
+    }else if(r.kind==="cmd"){
+      msgsHtml='<div class="msgs"><div class="msg"><span class="dot ok"></span><span style="color:var(--sub)">問題なし</span></div></div>';
+    }
+    html.push('<div class="result"><div class="head"><span class="dot '+lv+'" style="margin-top:5px"></span>'+
+      '<span class="ln">'+(idx+1)+'</span><span class="code">'+highlightCommand(raw.trim())+"</span></div>"+msgsHtml+"</div>");
+  });
+  $("summaryRow").innerHTML=
+    '<span class="chip"><span class="dot ok"></span>OK <b>'+nOk+"</b>行</span>"+
+    '<span class="chip"><span class="dot warn"></span>警告 <b>'+nWarn+"</b>行</span>"+
+    '<span class="chip"><span class="dot err"></span>エラー <b>'+nErr+"</b>行</span>";
+  $("results").innerHTML=html.length?html.join(""):
+    '<div class="panel allok"><div class="big">コマンドを貼ってください</div>1行ずつ検査結果が出ます</div>';
+  /* ヒント: 最後の行のコマンド */
+  const lastLine=lines.map(l=>l.trim()).filter(l=>l&&!l.startsWith("#")).pop()||"";
+  const first=lastLine.replace(/^\//,"").split(/\s+/)[0].toLowerCase();
+  $("cmdHint").textContent=(first in COMMANDS)?"使い方: "+COMMANDS[first]
+    :"1行目のコマンド名を打つと、ここに使い方のヒントが出ます。";
+}
+let checkTimer=0;
+$("cmdInput").addEventListener("input",()=>{syncHighlight();clearTimeout(checkTimer);checkTimer=setTimeout(runCheck,180);});
+$("sampleBtn").addEventListener("click",()=>{$("cmdInput").value=SAMPLE_COMMANDS;runCheck();});
+$("clearBtn").addEventListener("click",()=>{$("cmdInput").value="";runCheck();$("cmdInput").focus();});
+$("cmdInput").value=SAMPLE_COMMANDS;
+runCheck();
+
+/* ================================================================
+   テンプレート集（Bedrock Wiki の定番システム）
+================================================================ */
+const TEMPLATES=[
+/* ---------- イベント ---------- */
+{id:"first-world-load",cat:"イベント",title:"first world load",sub:"ワールド初回ロード時",
+ source:"https://wiki.bedrock.dev/commands/on-first-world-load",
+ desc:"パック適用後、ワールドが初めて読み込まれたときだけ初期化コマンドを実行します。functionパック必須で、tick.json の values に main を登録して毎tick呼ぶ前提です。初期化が終わると .World のスコアが1になり、二度と走りません。",
+ fields:[{k:"cmd",label:"初期化コマンド（例）",def:"say World initialized! Pack loaded for the first time."}],
+ code:v=>[
+"# 前提: functionパック + tick.json の values に \"wiki/main\" を登録",
+"# main.mcfunction（毎tick）",
+"execute unless score .World wiki:q.is_initialised matches 1 run function wiki/event/worlds/on_initialise",
+"",
+"# on_initialise.mcfunction（初回だけ実行される）",
+v.cmd,
+"scoreboard objectives add wiki:q.is_initialised dummy",
+"scoreboard players set .World wiki:q.is_initialised 1"].join("\n")},
+{id:"first-join",cat:"イベント",title:"first join",sub:"プレイヤー初回参加時",
+ source:"https://wiki.bedrock.dev/commands/on-first-join",
+ desc:"初めて参加したプレイヤーにだけコマンドを実行します。実行したいコマンドのセレクタに tag=!wiki:joined を付け、最後にタグを付けて完了です。タグを外せばもう一度走ります。",
+ fields:[{k:"cmd",label:"実行コマンド（例・tag=!wiki:joined必須）",def:"give @a[tag=!wiki:joined] stone_pickaxe"}],
+ code:v=>[
+"# 初回参加者だけに実行（セレクタの tag=!wiki:joined を外さない）",
+v.cmd,
+"give @a[tag=!wiki:joined] bread 16",
+"# 参加済みとしてマーク",
+"tag @a[tag=!wiki:joined] add wiki:joined"].join("\n")},
+{id:"join",cat:"イベント",title:"join",sub:"プレイヤー参加時（毎回）",
+ source:"https://wiki.bedrock.dev/commands/on-player-join",
+ desc:"参加するたびにコマンドを実行します。参加直後はスコア未設定なので add 0 で0になり、scores={wiki:joined=0} で拾えます。最後に全員リセットしてオンラインの人だけ1に戻すことで、退出→再参加でもう一度0になります。",
+ fields:[{k:"cmd",label:"実行コマンド（例・scores={wiki:joined=0}必須）",def:"tp @a[scores={wiki:joined=0}] 0 65 0"}],
+ code:v=>[
+"# 前提（チャットで1回）: scoreboard objectives add wiki:joined dummy",
+"# 初回参加・リセット済みの人に0を登録",
+"scoreboard players add @a wiki:joined 0",
+"# 参加直後の人だけに実行",
+v.cmd,
+"# オンライン・オフライン全員のスコアを消す",
+"scoreboard players reset * wiki:joined",
+"# オンラインの人だけ1にする",
+"scoreboard players set @a wiki:joined 1"].join("\n")},
+{id:"leave",cat:"イベント",title:"leave",sub:"プレイヤー退出時",
+ source:"https://wiki.bedrock.dev/commands/on-player-leave",
+ desc:"退出した本人にはセレクタでコマンドを実行できないので、人数の前tickとの差分で「誰か抜けた」ことだけを検知します。再参加時に何かしたい場合は join テンプレート側で処理してください。",
+ fields:[{k:"cmd",label:"実行コマンド（例・差分 ..-1 の条件付き）",def:"execute if score .CurrentTick wiki:player_count matches ..-1 run say One or more players have left the world"}],
+ code:v=>[
+"# 前提（チャットで1回）: scoreboard objectives add wiki:player_count dummy",
+"# 今tickの人数を数える",
+"scoreboard players reset .CurrentTick wiki:player_count",
+"execute as @a run scoreboard players add .CurrentTick wiki:player_count 1",
+"# 前tickとの差分（今 - 前）",
+"scoreboard players operation .CurrentTick wiki:player_count -= .PreviousTick wiki:player_count",
+"# 差分が -1 以下 = 誰か退出した",
+v.cmd,
+"# 次tick比較用に今の人数を保存",
+"scoreboard players reset .PreviousTick wiki:player_count",
+"execute as @a run scoreboard players add .PreviousTick wiki:player_count 1"].join("\n")},
+{id:"death",cat:"イベント",title:"death",sub:"プレイヤー死亡時",
+ source:"https://wiki.bedrock.dev/commands/on-player-death",
+ desc:"死亡した瞬間に1回だけ実行する例と、死亡中ずっと実行する例の両方入りです。@a は死亡中も対象になるのに対し @e[type=player] は生きている人だけ、という差を使います。代替方式は位置の近さで判定する版で、同じ場所に重なった人がいると誤判定します。",
+ fields:[
+  {k:"mode",label:"方式",def:"main",options:[["main","通常（状態スコア）"],["alt","代替（位置判定）"]]},
+  {k:"cmd",label:"死亡時に1回だけ（例）",def:"say I died"}],
+ code:v=>v.mode==="alt"?[
+"# 前提（チャットで1回）: scoreboard objectives add wiki:q.is_dead dummy",
+"# 生きている人は0",
+"scoreboard players set @e[type=player] wiki:q.is_dead 0",
+"# 自分の位置に生きているプレイヤーがいなければ死亡として+1",
+"execute as @a at @s unless entity @e[type=player,r=0.01] run scoreboard players add @s wiki:q.is_dead 1",
+"# 死亡した瞬間（=1）に1回だけ",
+"execute as @a[scores={wiki:q.is_dead=1}] at @s run summon armor_stand \"Corpse\" ~~~",
+"# 死亡中ずっと（=1..）",
+"execute as @a[scores={wiki:q.is_dead=1..}] run "+v.cmd.replace(/^say /,"say ")+" (still dead)"].join("\n"):[
+"# 前提（チャットで1回）: scoreboard objectives add wiki:q.is_alive dummy",
+"# 全員を一旦「死亡(0)」に（処理済みの -1 は除く）",
+"scoreboard players set @a[scores={wiki:q.is_alive=!-1}] wiki:q.is_alive 0",
+"# 生きている人だけ「生存(1)」に戻す",
+"scoreboard players set @e[type=player] wiki:q.is_alive 1",
+"# 死亡した瞬間（=0）に1回だけ",
+"execute as @a[scores={wiki:q.is_alive=0}] run "+v.cmd,
+"# 死亡中ずっと（=..0）",
+"execute as @a[scores={wiki:q.is_alive=..0}] at @s run particle minecraft:soul_particle ~~~",
+"# 処理済みとして -1 にして、1回だけの実行が繰り返されないようにする",
+"scoreboard players set @a[scores={wiki:q.is_alive=0}] wiki:q.is_alive -1"].join("\n")},
+{id:"respawn",cat:"イベント",title:"respawn",sub:"プレイヤーリスポーン時",
+ source:"https://wiki.bedrock.dev/commands/on-player-respawn",
+ desc:"リスポーンした瞬間にコマンドを実行します。実行したいコマンドは必ず先頭に置いてください。後ろの2行でスコアを更新してしまうと、対象を拾えなくなります。",
+ fields:[{k:"cmd",label:"実行コマンド（例・@e[scores={wiki:respawn=1}]必須）",def:"execute as @e[scores={wiki:respawn=1}] run say I died and respawned."}],
+ code:v=>[
+"# 前提（チャットで1回）: scoreboard objectives add wiki:respawn dummy",
+"# リスポーン直後の人だけに実行（この行は必ず先頭）",
+v.cmd,
+"# 全員を「リスポーン中(1)」に",
+"scoreboard players set @a wiki:respawn 1",
+"# 生きている人だけ「リスポーン済み(0)」に",
+"scoreboard players set @e[type=player] wiki:respawn 0"].join("\n")},
+{id:"itemdrop",cat:"イベント",title:"item drop",sub:"プレイヤーが落としたアイテム判定",
+ source:"https://wiki.bedrock.dev/commands/detect-item-drop",
+ desc:"プレイヤーが落としたアイテムと、それ以外（ブロック破壊やモブドロップ等）をタグで分けます。真南（ry=0）を向いて落としても正しく player 側に付きます。以後は tag=wiki:source.player / tag=wiki:source.other で対象を絞れます。",
+ code:[
+"# 真南を向いた状態のアイテムを「その他」としてタグ付け",
+"tag @e[type=item,ry=0,rym=0,tag=!wiki:source.player] add wiki:source.other",
+"# 残りを「プレイヤーが落とした」としてタグ付け",
+"tag @e[type=item,tag=!wiki:source.other] add wiki:source.player",
+"# 使用例: プレイヤーが落としたアイテムの場所で実行",
+"# execute as @e[type=item,tag=wiki:source.player] at @s run say dropped by player"].join("\n")},
+/* ---------- ロジック ---------- */
+{id:"logic-gate",cat:"ロジック",title:"logic gate",sub:"AND / OR / XOR など",
+ source:"https://wiki.bedrock.dev/commands/logic-gates",
+ desc:"タグ2つを入力にした論理ゲートです。ANDは両方、ORはどちらか（「どちらも無い」場合を unless で弾く）、XORは片方だけ、という具合に if/unless entity の組み合わせで作ります。tag の代わりに type / scores / name / family / hasitem でも同じ形が使えます（例: ORなら unless entity @e[type=!chicken,type=!cow]）。",
+ fields:[
+  {k:"gate",label:"ゲート",def:"and",options:[["buffer","BUFFER（そのまま）"],["not","NOT"],["and","AND"],["nand","NAND"],["or","OR"],["nor","NOR"],["xor","XOR"],["xnor","XNOR"]]},
+  {k:"executor",label:"実行者セレクタ",def:"@a"},
+  {k:"a",label:"タグA",def:"red"},
+  {k:"b",label:"タグB",def:"green"},
+  {k:"cmd",label:"run の後ろ",def:"say success"}],
+ code:v=>{
+  const A=v.a.trim()||"red", B=v.b.trim()||"green";
+  const cond={
+   buffer:"if entity @s[tag="+A+"]",
+   not:"if entity @s[tag=!"+A+"]",
+   and:"if entity @s[tag="+A+",tag="+B+"]",
+   nand:"unless entity @s[tag="+A+",tag="+B+"]",
+   or:"unless entity @s[tag=!"+A+",tag=!"+B+"]",
+   nor:"if entity @s[tag=!"+A+",tag=!"+B+"]",
+   xor:"unless entity @s[tag=!"+A+",tag=!"+B+"] unless entity @s[tag="+A+",tag="+B+"]",
+   xnor:"unless entity @s[tag="+A+",tag=!"+B+"] unless entity @s[tag=!"+A+",tag="+B+"]"
+  }[v.gate]||"";
+  return "# "+v.gate.toUpperCase()+" ゲート（入力: tag="+A+" / tag="+B+"）\n"+
+   "execute as "+(v.executor.trim()||"@a")+" "+cond+" run "+v.cmd;
+ }},
+/* ---------- 位置・形状 ---------- */
+{id:"execute-at-block",cat:"位置・形状",title:"execute at block",sub:"指定ブロックの場所で実行",
+ source:"https://wiki.bedrock.dev/commands/execute-at-block",
+ desc:"範囲内の指定ブロック全部の位置でコマンドを実行します。満杯コンポスターに置き換えて戻すと骨粉がドロップする仕組みを使い、そのアイテム位置で実行します。ブロックが多いと一時エンティティが大量発生して重くなるので注意。既存の満杯コンポスターがあるワールドでは保護版を使ってください。",
+ fields:[
+  {k:"mode",label:"方式",def:"normal",options:[["normal","通常（5行）"],["modified","既存コンポスター保護（8行）"]]},
+  {k:"block",label:"対象ブロック",def:"diamond_block"},
+  {k:"from",label:"範囲 開始（各プレイヤー基準）",def:"~8~8~8"},
+  {k:"to",label:"範囲 終了",def:"~-8~-1~-8"},
+  {k:"cmd",label:"各ブロック位置で実行（例）",def:"particle minecraft:shulker_bullet ~~1~"}],
+ code:v=>{
+  const fill="execute at @a run fill "+v.from+" "+v.to+" ";
+  const comp='composter ["composter_fill_level"=8]';
+  if(v.mode==="modified")return [
+"# 既存のアイテムドロップを除外対象に",
+"tag @e[type=item] add wiki:ignored.item",
+"# 既存の満杯コンポスターを壊して骨粉を出させる",
+fill+"air replace "+comp,
+"# その骨粉も除外対象に",
+"tag @e[type=item,tag=!wiki:ignored.item] add wiki:ignored.composter",
+"# 対象ブロックを満杯コンポスターに置き換える",
+fill+comp+" replace "+v.block,
+"# 元のブロックに戻して骨粉をドロップさせる",
+fill+v.block+" replace "+comp,
+"# 既存の満杯コンポスターを元に戻す",
+"execute at @e[type=item,tag=wiki:ignored.composter] run setblock ~~~ "+comp,
+"# 各ブロックの位置で実行",
+"execute at @e[type=item,tag=!wiki:ignored.item,tag=!wiki:ignored.composter] align xyz positioned ~0.5~0.5~0.5 run "+v.cmd,
+"# システムが発生させた骨粉を消す",
+"kill @e[type=item,tag=!wiki:ignored.item]"].join("\n");
+  return [
+"# 対象ブロックを満杯コンポスターに置き換える",
+fill+comp+" replace "+v.block,
+"# 既存のアイテムドロップを除外対象に",
+"tag @e[type=item] add wiki:ignored.item",
+"# 元のブロックに戻して骨粉をドロップさせる",
+fill+v.block+" replace "+comp,
+"# 各ブロックの位置で実行",
+"execute at @e[type=item,tag=!wiki:ignored.item] align xyz positioned ~0.5~0.5~0.5 run "+v.cmd,
+"# システムが発生させた骨粉を消す",
+"kill @e[type=item,tag=!wiki:ignored.item]"].join("\n");
+ }},
+{id:"sphere",cat:"位置・形状",title:"sphere",sub:"球状に実行位置を分岐",
+ source:"https://wiki.bedrock.dev/commands/sphere-command",
+ desc:"回転の違うボート2隻をアンカーにして execute を分岐させ、球面上の点群でコマンドを実行します。ボートは常時読み込まれる場所（ティッキングエリア等）に置いて、動かされたり壊されたりしないようにしてください。半径は末尾の ^^^半径、密度は rotated as @e[tag=wiki:r] の繰り返し追加で調整できます。",
+ fields:[
+  {k:"center",label:"中心セレクタ",def:"@p"},
+  {k:"radius",label:"半径",def:"3"},
+  {k:"cmd",label:"run の後ろ（末尾に ^^^半径 が付きます）",def:"particle minecraft:balloon_gas_particle"}],
+ code:v=>[
+"# 前提（チャットで1回）: 回転ベクトル用ボート2隻を召喚してタグ付け",
+"summon boat ~~1~ 0 -90",
+"summon boat ~~1~ 180 90 none",
+"tag @e[type=boat,c=2] add wiki:r",
+"",
+"# 球面上の各点で実行（中心: "+v.center+" / 半径: "+v.radius+"）",
+"execute positioned 0 0 0 rotated as @e[tag=wiki:r] positioned ^1^^ rotated as @e[tag=wiki:r] rotated ~ 0 positioned ^^^1 rotated as @e[tag=wiki:r] positioned ^1.414^^ facing 0 0 0 positioned 0 0 0 positioned ^^^1 rotated as @e[tag=wiki:r] positioned ^1^^ facing 0 0 0 positioned 0 0 0 positioned ^^^1 rotated as @e[tag=wiki:r] positioned ^1^^ facing 0 0 0 positioned 0 0 0 positioned ^^^1 rotated as @e[tag=wiki:r] positioned ^^^1 rotated as @e[tag=wiki:r] positioned ^^^1.414 facing 0 0 0 positioned 0 0 0 positioned ^^^1 rotated as @e[tag=wiki:r] positioned ^^^1 facing 0 0 0 positioned 0 0 0 positioned ^^^1 rotated as @e[tag=wiki:r] positioned ^^^1 facing 0 0 0 positioned as "+v.center+" run "+v.cmd+" ^^^"+v.radius].join("\n")},
+{id:"raycast",cat:"位置・形状",title:"raycast（視線検知）",sub:"対象を見ているか判定",
+ source:"https://wiki.bedrock.dev/commands/detect-looking",
+ desc:"対象エンティティ／座標の方を見ているときに実行します。壁などの遮蔽は考慮しないので、遮蔽まで見るなら本物のレイキャストが別途必要です。許容半径 r が視野角を決め、r=0.2 で約12°、大きくするほど甘くなります（r = 2×sin(α/2)）。",
+ fields:[
+  {k:"mode",label:"見る先",def:"entity",options:[["entity","エンティティ"],["coord","座標"]]},
+  {k:"viewer",label:"見る側セレクタ",def:"@a"},
+  {k:"target",label:"対象セレクタ（エンティティ時）",def:"@e[type=cow,tag=wiki:target]"},
+  {k:"coord",label:"座標（座標時）",def:"10 20 30"},
+  {k:"anchor",label:"対象の起点",def:"eyes",options:[["eyes","eyes（目）"],["feet","feet（足）"]]},
+  {k:"r",label:"許容半径 r",def:"0.2"},
+  {k:"cmd",label:"run の後ろ",def:"say hello"}],
+ code:v=>{
+  const facing=v.mode==="coord"?"facing "+v.coord:"facing entity "+v.target+" "+v.anchor;
+  return "# 視線検知（遮蔽は考慮しない）\n"+
+   "execute as "+v.viewer+" at @s anchored eyes "+facing+
+   " positioned ~~-1.62~ positioned ^^^1 rotated as @s positioned ^^^-1 if entity @s[r="+v.r+"] run "+v.cmd;
+ }},
+{id:"align-same",cat:"位置・形状",title:"execute at same align",sub:"対象と同じ軸座標に合わせる",
+ desc:"実行位置を、対象と同じ x（または y / z）座標に合わせます。他の2軸は元の位置のままです。対象から遠く離れた点から対象方向へ大きく進むことで、目的の軸だけが対象に一致する近似を使っています。",
+ fields:[
+  {k:"axis",label:"合わせる軸",def:"x",options:[["x","x"],["y","y"],["z","z"]]},
+  {k:"source",label:"元の位置 <source>",def:"@s"},
+  {k:"target",label:"合わせ先 <target>",def:"@e[type=armor_stand,c=1]"},
+  {k:"cmd",label:"run の後ろ",def:"say aligned"}],
+ code:v=>{
+  const off={x:"~99999~~",y:"~~99999~",z:"~~~99999"}[v.axis]||"~99999~~";
+  return "# "+v.axis+" 軸を対象に合わせる\n"+
+   "execute at "+v.source+" positioned "+off+" facing entity "+v.target+" positioned ^^^99999 run "+v.cmd;
+ }},
+/* ---------- 動作検知 ---------- */
+{id:"sleep",cat:"動作検知",title:"sleep",sub:"睡眠検知",
+ source:"https://wiki.bedrock.dev/commands/detect-movements",
+ desc:"寝ているかどうかを検知します。睡眠中は当たり判定が0.2ブロックまで縮むことを使います。=1 が寝始めた瞬間、=1.. が睡眠中ずっと、=0 が起きている状態です。",
+ code:[
+"# 前提（チャットで1回）: scoreboard objectives add wiki:q.is_sleeping dummy",
+"# 起きている（当たり判定が0.2より高い）",
+"execute as @a at @s if entity @s[y=~0.3,dy=0] run scoreboard players set @s wiki:q.is_sleeping 0",
+"# 寝ている",
+"execute as @a at @s unless entity @s[y=~0.3,dy=0] run scoreboard players add @s wiki:q.is_sleeping 1",
+"# 使用例",
+"execute as @a[scores={wiki:q.is_sleeping=0}] run say I'm not sleeping",
+"execute as @a[scores={wiki:q.is_sleeping=1}] run say I started sleeping",
+"execute as @a[scores={wiki:q.is_sleeping=1..}] run say I'm still sleeping"].join("\n")},
+{id:"crouch",cat:"動作検知",title:"crouch（スニーク）",sub:"スニーク検知",
+ source:"https://wiki.bedrock.dev/commands/detect-movements",
+ desc:"スニークしているかどうかを検知します。スニーク中は当たり判定が1.5ブロックになることを使います。=1 がスニーク開始の瞬間、=1.. が継続中、=0 がしていない状態です。睡眠・匍匐との誤判定を避けるため下限も見ています。",
+ code:[
+"# 前提（チャットで1回）: scoreboard objectives add wiki:q.is_sneaking dummy",
+"# スニークしていない",
+"execute as @a at @s if entity @s[y=~1.5,dy=0] run scoreboard players set @s wiki:q.is_sneaking 0",
+"# スニークしている",
+"execute as @a at @s unless entity @s[y=~1.5,dy=0] if entity @s[y=~0.7,dy=0] run scoreboard players add @s wiki:q.is_sneaking 1",
+"# 使用例",
+"execute as @a[scores={wiki:q.is_sneaking=0}] run say I'm not sneaking",
+"execute as @a[scores={wiki:q.is_sneaking=1}] run say I started sneaking",
+"execute as @a[scores={wiki:q.is_sneaking=1..}] run say I'm still sneaking"].join("\n")},
+{id:"crawl",cat:"動作検知",title:"crawl",sub:"匍匐検知",
+ source:"https://wiki.bedrock.dev/commands/detect-movements",
+ desc:"匍匐しているかどうかを検知します。匍匐中は当たり判定が0.6ブロックになります。水中を泳いでいる場合やエリトラ滑空も匍匐として検知される点に注意してください。=1 が開始の瞬間、=1.. が継続中です。",
+ code:[
+"# 前提（チャットで1回）: scoreboard objectives add wiki:q.is_crawling dummy",
+"# 匍匐していない",
+"execute as @a at @s if entity @s[y=~0.7,dy=0] run scoreboard players set @s wiki:q.is_crawling 0",
+"# 匍匐している",
+"execute as @a at @s unless entity @s[y=~0.7,dy=0] if entity @s[y=~0.3,dy=0] run scoreboard players add @s wiki:q.is_crawling 1",
+"# 使用例",
+"execute as @a[scores={wiki:q.is_crawling=0}] run say I'm not crawling",
+"execute as @a[scores={wiki:q.is_crawling=1}] run say I started crawling",
+"execute as @a[scores={wiki:q.is_crawling=1..}] run say I'm still crawling"].join("\n")},
+{id:"walk-run",cat:"動作検知",title:"walk / run",sub:"歩行・走行検知（現在は不可）",
+ source:"https://wiki.bedrock.dev/commands/detect-movements",
+ desc:"歩行・走行の検知は、以前はリードの結び目をマーカーに使う方式がありました。",
+ note:"この方式は現在使えません。ゲーム側の変更で、フェンスに結ばれていないリードの結び目が即座に消えるようになったため、Bedrock Wiki でも該当セクションは削除済みで、代替方式は検討中とされています。動作検知全般については、コマンドよりアニメーションコントローラーの方が高精度で軽いと案内されています。",
+ code:null}
+];
+let tplCurrent=TEMPLATES[0];
+const tplValues={};
+function tplVals(t){
+  if(!tplValues[t.id]){
+    tplValues[t.id]={};
+    (t.fields||[]).forEach(f=>tplValues[t.id][f.k]=f.def);
+  }
+  return tplValues[t.id];
+}
+function tplCode(t){
+  if(!t.code)return "";
+  return typeof t.code==="function"?t.code(tplVals(t)):t.code;
+}
+function renderTplList(){
+  const q=$("tplSearch").value.trim().toLowerCase();
+  const list=$("tplList"); list.innerHTML="";
+  let lastCat=null,shown=0;
+  TEMPLATES.forEach(t=>{
+    const hay=(t.cat+" "+t.title+" "+t.sub+" "+t.desc).toLowerCase();
+    if(q&&!hay.includes(q))return;
+    shown++;
+    if(t.cat!==lastCat){
+      lastCat=t.cat;
+      const h=document.createElement("div"); h.className="tpl-cat"; h.textContent=t.cat;
+      list.appendChild(h);
+    }
+    const b=document.createElement("button");
+    b.className="tpl-item"+(t.id===tplCurrent.id?" on":"");
+    b.setAttribute("role","option");
+    b.setAttribute("aria-selected",t.id===tplCurrent.id?"true":"false");
+    b.innerHTML=esc(t.title)+"<small>"+esc(t.sub)+"</small>";
+    b.addEventListener("click",()=>{tplCurrent=t;renderTplList();renderTplDetail();});
+    list.appendChild(b);
+  });
+  if(shown===0){
+    const p=document.createElement("p"); p.className="hint"; p.textContent="該当するテンプレートがありません";
+    list.appendChild(p);
+  }
+  $("tplCount").innerHTML="全 <b>"+TEMPLATES.length+"</b> 件";
+}
+function renderTplDetail(){
+  const t=tplCurrent, vals=tplVals(t);
+  const box=$("tplDetail"); box.innerHTML="";
+  const h=document.createElement("h3"); h.textContent=t.title+" — "+t.sub; box.appendChild(h);
+  const d=document.createElement("p"); d.className="desc"; d.textContent=t.desc;
+  if(t.source){
+    d.appendChild(document.createTextNode(" "));
+    const a=document.createElement("a");
+    a.href=t.source; a.target="_blank"; a.rel="noopener"; a.textContent="出典: Bedrock Wiki";
+    d.appendChild(a);
+  }
+  box.appendChild(d);
+  if(t.fields&&t.fields.length){
+    const grid=document.createElement("div"); grid.className="tpl-fields";
+    t.fields.forEach(f=>{
+      const wrap=document.createElement("div");
+      const lab=document.createElement("label"); lab.className="f"; lab.textContent=f.label;
+      wrap.appendChild(lab);
+      let input;
+      if(f.options){
+        input=document.createElement("select");
+        f.options.forEach(([v,label])=>{
+          const o=document.createElement("option"); o.value=v; o.textContent=label;
+          if(v===vals[f.k])o.selected=true;
+          input.appendChild(o);
+        });
+        input.addEventListener("change",()=>{vals[f.k]=input.value;updateTplCode();});
+      }else{
+        input=document.createElement("input"); input.type="text"; input.value=vals[f.k];
+        input.style.fontFamily="var(--mono)"; input.spellcheck=false;
+        input.addEventListener("input",()=>{vals[f.k]=input.value;updateTplCode();});
+      }
+      lab.htmlFor=""; wrap.appendChild(input);
+      grid.appendChild(wrap);
+    });
+    box.appendChild(grid);
+  }
+  if(t.note){
+    const n=document.createElement("div"); n.className="tpl-note"; n.textContent=t.note;
+    box.appendChild(n);
+  }
+  const pre=document.createElement("pre"); pre.className="out tpl-code"; pre.id="tplCode";
+  if(t.code)box.appendChild(pre);
+  const row=document.createElement("div"); row.className="row"; row.style.marginTop="12px";
+  const mkBtn=(label,cls,fn)=>{
+    const b=document.createElement("button"); b.className="btn small "+cls; b.textContent=label;
+    b.addEventListener("click",fn); row.appendChild(b); return b;
+  };
+  let execBtn=null;
+  if(t.code){
+    mkBtn("構文チェックに追加","green",()=>{
+      const code=tplCode(t), cur=$("cmdInput").value.replace(/\s+$/,"");
+      $("cmdInput").value=cur?cur+"\n\n"+code:code;
+      runCheck(); toast("テンプレートを追加しました");
+      $("cmdInput").scrollIntoView({block:"start"});
+    });
+    mkBtn("置き換え","dark",()=>{
+      $("cmdInput").value=tplCode(t);
+      runCheck(); toast("テンプレートに置き換えました");
+      $("cmdInput").scrollIntoView({block:"start"});
+    });
+    mkBtn("コピー","dark",()=>copyText(tplCode(t)));
+    execBtn=mkBtn("executeビルダーで開く","dark",()=>{
+      const line=tplCode(t).split("\n").map(s=>s.trim())
+        .filter(s=>s&&!s.startsWith("#")).join("\n");
+      try{
+        const parsed=parseExecute(line);
+        execBlocks=parsed.blocks;
+        $("execRun").value=parsed.run;
+        renderExec(); switchMode("execute"); toast("executeビルダーに読み込みました");
+      }catch(e){toast(e.message);}
+    });
+  }
+  box.appendChild(row);
+  function updateTplCode(){
+    const code=tplCode(t);
+    if(t.code)pre.innerHTML=highlightText(code);
+    if(execBtn){
+      const lines=code.split("\n").map(s=>s.trim()).filter(s=>s&&!s.startsWith("#"));
+      execBtn.style.display=(lines.length===1&&lines[0].startsWith("execute "))?"":"none";
+    }
+  }
+  updateTplCode();
+}
+$("tplSearch").addEventListener("input",renderTplList);
+renderTplList();
+renderTplDetail();
+
+
+/* ================================================================
+   セレクタビルダー
+================================================================ */
+const BASES=[["@a","全プレイヤー"],["@e","全エンティティ"],["@p","最寄り"],["@s","自分"],["@r","ランダム"],["@initiator","NPC起動者"]];
+let selBase="@a";
+const basePick=$("basePick");
+BASES.forEach(([v,label])=>{
+  const b=document.createElement("button");
+  b.innerHTML=esc(v)+"<small>"+esc(label)+"</small>";
+  if(v===selBase)b.classList.add("on");
+  b.addEventListener("click",()=>{
+    selBase=v;
+    basePick.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+    updateSelector();
+  });
+  basePick.appendChild(b);
+});
+function dynRow(container, innerHTML){
+  const row=document.createElement("div");
+  row.className="dyn-row";
+  row.innerHTML=innerHTML+'<button class="btn danger small" type="button">削除</button>';
+  row.querySelector(".danger").addEventListener("click",()=>{row.remove();updateSelector();});
+  row.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",updateSelector));
+  container.appendChild(row);
+  return row;
+}
+function addTagRow(name,neg){
+  const row=dynRow($("tagRows"),
+    '<div class="grow"><label class="f">タグ名</label><input type="text" class="tag-name" placeholder="skill" value="'+esc(name||"")+'"></div>'+
+    '<label class="neg"><input type="checkbox" class="tag-neg"'+(neg?" checked":"")+'> 持っていない（!）</label>');
+  row.querySelectorAll("input").forEach(el=>el.addEventListener("change",updateSelector));
+}
+function addScoreRow(obj,range){
+  dynRow($("scoreRows"),
+    '<div class="grow"><label class="f">objective</label><input type="text" class="sc-obj" placeholder="ct" value="'+esc(obj||"")+'"></div>'+
+    '<div class="grow"><label class="f">範囲</label><input type="text" class="sc-range" placeholder="1.. / ..0 / 2..5" value="'+esc(range||"")+'"></div>');
+}
+const LOCATION_OPTIONS=["","slot.weapon.mainhand","slot.weapon.offhand","slot.armor.head","slot.armor.chest",
+  "slot.armor.legs","slot.armor.feet","slot.hotbar","slot.inventory","slot.enderchest","slot.saddle","slot.chest"];
+function addItemRow(item,location,slot,quantity,data){
+  const opts=LOCATION_OPTIONS.map(l=>'<option value="'+l+'"'+(l===location?" selected":"")+">"+(l||"指定なし")+"</option>").join("");
+  dynRow($("itemRows"),
+    '<div class="grow" style="min-width:150px"><label class="f">item</label><input type="text" class="hi-item" placeholder="nether_star" value="'+esc(item||"")+'"></div>'+
+    '<div><label class="f">location</label><select class="hi-loc">'+opts+"</select></div>"+
+    '<div style="width:76px"><label class="f">slot</label><input type="number" class="hi-slot" placeholder="0" value="'+esc(slot??"")+'"></div>'+
+    '<div style="width:92px"><label class="f">quantity</label><input type="number" class="hi-qty" placeholder="1" value="'+esc(quantity??"")+'"></div>'+
+    '<div style="width:76px"><label class="f">data</label><input type="number" class="hi-data" placeholder="0" value="'+esc(data??"")+'"></div>');
+}
+$("addTagBtn").addEventListener("click",()=>addTagRow(""));
+$("addScoreBtn").addEventListener("click",()=>addScoreRow("",""));
+$("addItemBtn").addEventListener("click",()=>addItemRow(""));
+["selType","selName","selFamily","selM","selC","selR","selRm","selL","selLm","selRx","selRxm","selRy","selRym",
+ "selX","selY","selZ","selDx","selDy","selDz"].forEach(id=>{
+  $(id).addEventListener("input",updateSelector);
+  $(id).addEventListener("change",updateSelector);
+});
+function val(id){return $(id).value.trim();}
+function buildSelector(){
+  const args=[];
+  const push=(k,v)=>{if(v!=="")args.push(k+"="+v);};
+  push("type",val("selType")); push("name",val("selName")); push("family",val("selFamily"));
+  push("m",val("selM")); push("c",val("selC"));
+  push("x",val("selX")); push("y",val("selY")); push("z",val("selZ"));
+  push("dx",val("selDx")); push("dy",val("selDy")); push("dz",val("selDz"));
+  push("r",val("selR")); push("rm",val("selRm"));
+  push("l",val("selL")); push("lm",val("selLm"));
+  push("rx",val("selRx")); push("rxm",val("selRxm"));
+  push("ry",val("selRy")); push("rym",val("selRym"));
+  document.querySelectorAll("#tagRows .dyn-row").forEach(row=>{
+    const name=row.querySelector(".tag-name").value.trim();
+    if(name)args.push("tag="+(row.querySelector(".tag-neg").checked?"!":"")+name);
+  });
+  const scoreParts=[];
+  document.querySelectorAll("#scoreRows .dyn-row").forEach(row=>{
+    const o=row.querySelector(".sc-obj").value.trim();
+    const r=row.querySelector(".sc-range").value.trim();
+    if(o&&r)scoreParts.push(o+"="+r);
+  });
+  if(scoreParts.length)args.push("scores={"+scoreParts.join(",")+"}");
+  document.querySelectorAll("#itemRows .dyn-row").forEach(row=>{
+    const item=row.querySelector(".hi-item").value.trim();
+    if(!item)return;
+    const parts=["item="+item];
+    const loc=row.querySelector(".hi-loc").value;
+    const slot=row.querySelector(".hi-slot").value.trim();
+    const qty=row.querySelector(".hi-qty").value.trim();
+    const data=row.querySelector(".hi-data").value.trim();
+    if(loc)parts.push("location="+loc);
+    if(slot!=="")parts.push("slot="+slot);
+    if(qty!=="")parts.push("quantity="+qty);
+    if(data!=="")parts.push("data="+data);
+    args.push("hasitem={"+parts.join(",")+"}");
+  });
+  return args.length?selBase+"["+args.join(",")+"]":selBase;
+}
+function updateSelector(){
+  const sel=buildSelector();
+  $("selOut").innerHTML=highlightCommand(sel);
+  const msgs=[]; checkSelector(sel,msgs);
+  $("selNote").innerHTML=msgs.map(m=>esc(m.t.replace(/<[^>]+>/g,""))).join("<br>");
+}
+$("selToCheck").addEventListener("click",()=>{
+  const line="execute as "+buildSelector()+" run say test";
+  const cur=$("cmdInput").value.trim();
+  $("cmdInput").value=(cur?cur+"\n":"")+line;
+  runCheck(); switchMode("check"); toast("構文チェックに追加しました");
+});
+$("selToRawtext").addEventListener("click",()=>{
+  $("rtTarget").value=buildSelector();
+  updateRawtext(); switchMode("rawtext"); toast("rawtextの対象に設定しました");
+});
+addItemRow("nether_star","slot.weapon.mainhand","","1","1");
+updateSelector();
+
+/* ================================================================
+   rawtextビルダー
+   branch / ternary / group は remiria1315/rawtext-builder 方式
+================================================================ */
+let nodeSeq=0;
+function newNode(type){
+  const n={id:++nodeSeq,type};
+  if(type==="text")n.text="";
+  if(type==="score"){n.name="*";n.objective="";}
+  if(type==="selector")n.selector="@a";
+  if(type==="translate"){n.key="";n.withStr="";}
+  if(type==="group")n.children=[];
+  if(type==="ternary"){n.name="*";n.objective="";n.b=[];n.c=[];}
+  if(type==="branch"){n.name="*";n.objective="";n.branches=[[],[]];}
+  if(type==="bigbranch"){n.name="*";n.objective="wiki:var";n.branches=Array.from({length:10},()=>[]);}
+  return n;
+}
+let rootNodes=[];
+let importTruncated=false;
+let rtCmd="titleraw", rtTitle="actionbar";
+const simScores={skill:2,hasct:1,ct:0};
+const NODE_TYPES=[["text","text"],["score","score"],["translate","translate"],["group","group"],
+  ["ternary","ternary 2択"],["branch","branch 分岐"],["bigbranch","branch 9+（最大81）"],["selector","selector"]];
+
+function segWire(id,fn){
+  $(id).querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+    $(id).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+    fn(b.dataset.v);
+  }));
+}
+segWire("cmdSeg",v=>{rtCmd=v;$("titleTypeWrap").style.display=v==="titleraw"?"":"none";updateRawtext();});
+segWire("titleSeg",v=>{rtTitle=v;updateRawtext();});
+$("rtTarget").addEventListener("input",updateRawtext);
+
+function addBarHTML(){
+  return '<span class="cap">追加:</span>'+NODE_TYPES.map(([t,label])=>
+    '<button class="btn green small" data-add="'+t+'">+ '+label+"</button>").join("");
+}
+function wireAddBar(el,targetArray){
+  el.innerHTML=addBarHTML();
+  el.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{
+    targetArray.push(newNode(b.dataset.add)); renderTree();
+  }));
+}
+function fieldRow(label,value,onInput,placeholder,onChange){
+  const wrap=document.createElement("div");
+  wrap.className="grow"; wrap.style.minWidth="130px";
+  const lab=document.createElement("label"); lab.className="f"; lab.textContent=label;
+  const input=document.createElement("input"); input.type="text"; input.value=value||"";
+  if(placeholder)input.placeholder=placeholder;
+  input.style.fontFamily="var(--mono)";
+  input.addEventListener("input",()=>{onInput(input.value);(onChange||updateRawtext)();});
+  wrap.appendChild(lab); wrap.appendChild(input);
+  return wrap;
+}
+function nodeListUI(nodes,parentArray){
+  const frag=document.createDocumentFragment();
+  nodes.forEach(node=>frag.appendChild(nodeUI(node,parentArray)));
+  const bar=document.createElement("div"); bar.className="addbar";
+  wireAddBar(bar,parentArray);
+  frag.appendChild(bar);
+  return frag;
+}
+function branchBlock(title,nodes,onDelete){
+  const box=document.createElement("div");
+  box.className="nested branchy";
+  const head=document.createElement("div"); head.className="ntitle";
+  head.innerHTML="<span>"+esc(title)+'</span><span class="sp"></span>';
+  if(onDelete){
+    const del=document.createElement("button");
+    del.className="btn danger small"; del.textContent="この分岐を削除";
+    del.addEventListener("click",onDelete);
+    head.appendChild(del);
+  }
+  box.appendChild(head);
+  box.appendChild(nodeListUI(nodes,nodes));
+  return box;
+}
+function nodeUI(node,parentArray){
+  const el=document.createElement("div"); el.className="node";
+  const head=document.createElement("div"); head.className="nhead";
+  const tagLabel=node.type==="branch"?"BRANCH "+node.branches.length+"/"+MAX_BRANCHES
+    :node.type==="bigbranch"?"BRANCH 9+ "+node.branches.length+"/"+MAX_BIG_BRANCHES
+    :node.type.toUpperCase();
+  head.innerHTML='<span class="ntag '+node.type+'">'+tagLabel+'</span><span class="sp"></span>';
+  const idx=()=>parentArray.findIndex(n=>n.id===node.id);
+  const mkBtn=(label,title,fn)=>{
+    const b=document.createElement("button");
+    b.className="icon-btn"; b.textContent=label; b.title=title; b.setAttribute("aria-label",title);
+    b.addEventListener("click",fn); head.appendChild(b);
+  };
+  mkBtn("↑","上へ",()=>{const i=idx();if(i>0){[parentArray[i-1],parentArray[i]]=[parentArray[i],parentArray[i-1]];renderTree();}});
+  mkBtn("↓","下へ",()=>{const i=idx();if(i<parentArray.length-1){[parentArray[i+1],parentArray[i]]=[parentArray[i],parentArray[i+1]];renderTree();}});
+  mkBtn("⧉","複製",()=>{
+    const copy=JSON.parse(JSON.stringify(node));
+    (function reid(n){n.id=++nodeSeq;["children","b","c"].forEach(k=>{if(n[k])n[k].forEach(reid);});
+      if(n.branches)n.branches.forEach(br=>br.forEach(reid));})(copy);
+    parentArray.splice(idx()+1,0,copy); renderTree();
+  });
+  const del=document.createElement("button");
+  del.className="btn danger small"; del.textContent="削除";
+  del.addEventListener("click",()=>{parentArray.splice(idx(),1);renderTree();});
+  head.appendChild(del);
+  el.appendChild(head);
+
+  const body=document.createElement("div");
+  if(node.type==="text"){
+    const r=document.createElement("div"); r.className="row";
+    r.appendChild(fieldRow("テキスト（§コード可）",node.text,v=>node.text=v,"§aこんにちは"));
+    body.appendChild(r);
+  }else if(node.type==="score"){
+    const r=document.createElement("div"); r.className="row";
+    r.appendChild(fieldRow("name（* は受け取る本人）",node.name,v=>node.name=v,"*"));
+    r.appendChild(fieldRow("objective",node.objective,v=>node.objective=v,"ct"));
+    body.appendChild(r);
+  }else if(node.type==="selector"){
+    const r=document.createElement("div"); r.className="row";
+    r.appendChild(fieldRow("セレクタ",node.selector,v=>node.selector=v,"@a[tag=skill]"));
+    body.appendChild(r);
+  }else if(node.type==="translate"){
+    const r=document.createElement("div"); r.className="row";
+    r.appendChild(fieldRow("翻訳キー",node.key,v=>node.key=v,"commands.say.success"));
+    r.appendChild(fieldRow("with（カンマ区切り）",node.withStr,v=>node.withStr=v,"引数1, 引数2"));
+    body.appendChild(r);
+  }else if(node.type==="group"){
+    const box=document.createElement("div"); box.className="nested";
+    box.innerHTML='<div class="ntitle">グループ内（%s連結）</div>';
+    box.appendChild(nodeListUI(node.children,node.children));
+    body.appendChild(box);
+  }else if(node.type==="ternary"){
+    const r=document.createElement("div"); r.className="row";
+    r.appendChild(fieldRow("name",node.name,v=>node.name=v,"*"));
+    r.appendChild(fieldRow("objective",node.objective,v=>node.objective=v,"hasct"));
+    body.appendChild(r);
+    body.appendChild(branchBlock("スコア = 1 のとき",node.b));
+    body.appendChild(branchBlock("スコア = 2 のとき",node.c));
+  }else if(node.type==="branch"||node.type==="bigbranch"){
+    const isBig=node.type==="bigbranch";
+    const cap=isBig?MAX_BIG_BRANCHES:MAX_BRANCHES;
+    let derivedHint=null;
+    const updateDerived=()=>{
+      if(!derivedHint)return;
+      const o=bigBranchObjectives(node);
+      derivedHint.textContent="元のスコア "+o.var+"（1〜"+node.branches.length+"）から棚 "+o.array+
+        " と要素 "+o.element+" を計算して表示します。0以下・"+(node.branches.length+1)+
+        "以上では何も表示されません。計算コマンドは毎tick、titlerawより前に置いてください。";
+    };
+    const r=document.createElement("div"); r.className="row";
+    r.appendChild(fieldRow("name",node.name,v=>node.name=v,"*"));
+    r.appendChild(fieldRow(isBig?"objective（元のスコア）":"objective",node.objective,
+      v=>node.objective=v,isBig?"wiki:var":"skill",
+      isBig?()=>{updateDerived();updateRawtext();}:undefined));
+    body.appendChild(r);
+    if(isBig){
+      derivedHint=document.createElement("div");
+      derivedHint.className="hint"; derivedHint.style.marginBottom="8px";
+      body.appendChild(derivedHint);
+      updateDerived();
+      const sysRow=document.createElement("div"); sysRow.className="row"; sysRow.style.marginBottom="4px";
+      const mkSys=(label,fn)=>{
+        const b=document.createElement("button");
+        b.className="btn dark small"; b.textContent=label;
+        b.addEventListener("click",fn); sysRow.appendChild(b);
+      };
+      mkSys("セットアップをコピー",()=>copyText(bigBranchSystem(node).setup));
+      mkSys("計算コマンドをコピー",()=>copyText(bigBranchSystem(node).system));
+      mkSys("計算コマンドを構文チェックへ",()=>{
+        const s=bigBranchSystem(node);
+        const cur=$("cmdInput").value.replace(/\s+$/,"");
+        $("cmdInput").value=(cur?cur+"\n\n":"")+s.setup+"\n\n"+s.system;
+        runCheck(); switchMode("check"); toast("構文チェックに追加しました");
+      });
+      const src=document.createElement("a");
+      src.href="https://wiki.bedrock.dev/commands/dynamic-displays";
+      src.target="_blank"; src.rel="noopener";
+      src.textContent="出典: Dynamic Displays";
+      src.style.cssText="font-size:12.5px;color:var(--blue);align-self:center";
+      sysRow.appendChild(src);
+      body.appendChild(sysRow);
+    }
+    node.branches.forEach((br,i)=>{
+      const label=isBig
+        ?"値 = "+(i+1)+"（棚"+(Math.floor(i/9)+1)+"・要素"+(i%9+1)+"）"
+        :"スコア = "+(i+1)+" のとき";
+      body.appendChild(branchBlock(label,br,
+        node.branches.length>1?()=>{node.branches.splice(i,1);renderTree();}:null));
+    });
+    const full=node.branches.length>=cap;
+    const add=document.createElement("button");
+    add.className="btn dark small";
+    add.textContent=full?"分岐は"+cap+"個までです（上限）"
+      :"+ 分岐を追加（"+(isBig?"値":"スコア")+" = "+(node.branches.length+1)+"）";
+    add.disabled=full;
+    add.style.marginTop="10px";
+    add.addEventListener("click",()=>{
+      if(node.branches.length>=cap)return;
+      node.branches.push([]);renderTree();
+    });
+    body.appendChild(add);
+    const capHint=document.createElement("div");
+    capHint.className="hint";
+    capHint.textContent=isBig
+      ?"分岐 "+node.branches.length+" / "+MAX_BIG_BRANCHES+"（9個ずつ棚に分けて %%%%s を入れ子にします）"
+      :"分岐 "+node.branches.length+" / "+MAX_BRANCHES+"（branchは"+MAX_BRANCHES+"個までしか処理できません"+
+        (full?"。10個以上は branch 9+ を使ってください":"")+"）";
+    body.appendChild(capHint);
+  }
+  el.appendChild(body);
+  return el;
+}
+function renderTree(){
+  const c=$("rootNodes"); c.innerHTML="";
+  rootNodes.forEach(n=>c.appendChild(nodeUI(n,rootNodes)));
+  updateRawtext();
+}
+wireAddBar($("rootAdd"),rootNodes);
+
+/* ---------- branch 9+（Dynamic Displays方式: 棚×要素の入れ子） ---------- */
+function bigBranchObjectives(node){
+  const varObj=(node.objective||"").trim()||"wiki:var";
+  const base=varObj.endsWith(":var")?varObj.slice(0,-4):varObj;
+  return{var:varObj,array:base+":array",element:base+":element",
+    const:base+":const",delta:base+":delta_var",q:base+":q.var_changed"};
+}
+function bigBranchSystem(node){
+  const o=bigBranchObjectives(node);
+  const max=node.branches.length;
+  const setup=[
+"# branch 9+ セットアップ（チャットで1回）",
+"scoreboard objectives add "+o.q+" dummy",
+"scoreboard objectives add "+o.const+" dummy",
+"scoreboard objectives add "+o.array+" dummy",
+"scoreboard objectives add "+o.element+" dummy",
+"scoreboard objectives add "+o.var+" dummy",
+"scoreboard objectives add "+o.delta+" dummy",
+"scoreboard players set .1 "+o.const+" 1",
+"scoreboard players set .8 "+o.const+" 8",
+"scoreboard players set .9 "+o.const+" 9"].join("\n");
+  const system=[
+"# branch 9+ 計算（毎tick、titlerawより前に置く）",
+"# 値が変わったか検知",
+"scoreboard players set @a[scores={"+o.q+"=1}] "+o.q+" 0",
+"execute as @a unless entity @s[scores={"+o.var+"="+(max+1)+"..}] unless score @s "+o.delta+" = @s "+o.var+" run scoreboard players set @s "+o.q+" 1",
+"# 要素（1〜9）: ((値-1) % 9) + 1",
+"execute as @a[scores={"+o.q+"=1}] run scoreboard players operation @s "+o.element+" = @s "+o.var,
+"execute as @a[scores={"+o.q+"=1}] run scoreboard players operation @s "+o.element+" -= .1 "+o.const,
+"execute as @a[scores={"+o.q+"=1}] run scoreboard players operation @s "+o.element+" %= .9 "+o.const,
+"execute as @a[scores={"+o.q+"=1}] run scoreboard players operation @s "+o.element+" += .1 "+o.const,
+"# 棚（1〜9）: (値+8) / 9",
+"execute as @a[scores={"+o.q+"=1}] run scoreboard players operation @s "+o.array+" = @s "+o.var,
+"execute as @a[scores={"+o.q+"=1}] run scoreboard players operation @s "+o.array+" += .8 "+o.const,
+"execute as @a[scores={"+o.q+"=1}] run scoreboard players operation @s "+o.array+" /= .9 "+o.const,
+"# 今の値を保存して次tickと比較",
+"execute as @a unless score @s "+o.delta+" = @s "+o.var+" run scoreboard players operation @s "+o.delta+" = @s "+o.var].join("\n");
+  return{setup,system};
+}
+/* ---------- 生成 ---------- */
+function groupOrSingle(nodes){
+  const arr=nodes.map(genNode).filter(x=>x!==null);
+  if(arr.length===0)return{text:""};
+  if(arr.length===1)return arr[0];
+  return{translate:"%s".repeat(arr.length),with:{rawtext:arr}};
+}
+function genNode(node){
+  switch(node.type){
+    case "text": return{text:node.text||""};
+    case "score": return{score:{name:node.name||"*",objective:node.objective||""}};
+    case "selector": return{selector:node.selector||"@a"};
+    case "translate": {
+      const o={translate:node.key||""};
+      const w=(node.withStr||"").split(",").map(s=>s.trim()).filter(s=>s!=="");
+      if(w.length)o.with=w;
+      return o;
+    }
+    case "group": {
+      const arr=node.children.map(genNode).filter(x=>x!==null);
+      if(arr.length===0)return null;
+      if(arr.length===1)return arr[0];
+      return{translate:"%s".repeat(arr.length),with:{rawtext:arr}};
+    }
+    case "ternary":
+      return{translate:"%%%%s",with:{rawtext:[
+        {score:{name:node.name||"*",objective:node.objective||""}},
+        groupOrSingle(node.b), groupOrSingle(node.c)]}};
+    case "branch":
+      return{translate:"%%%%s",with:{rawtext:[
+        {score:{name:node.name||"*",objective:node.objective||""}},
+        ...node.branches.slice(0,MAX_BRANCHES).map(br=>groupOrSingle(br))]}};
+    case "bigbranch": {
+      const o=bigBranchObjectives(node);
+      const cands=node.branches.slice(0,MAX_BIG_BRANCHES);
+      const shelves=[];
+      for(let i=0;i<cands.length;i+=MAX_BRANCHES)shelves.push(cands.slice(i,i+MAX_BRANCHES));
+      return{translate:"%%%%s",with:{rawtext:[
+        {score:{name:node.name||"*",objective:o.array}},
+        ...shelves.map(shelf=>({translate:"%%%%s",with:{rawtext:[
+          {score:{name:node.name||"*",objective:o.element}},
+          ...shelf.map(br=>groupOrSingle(br))]}}))]}};
+    }
+  }
+  return null;
+}
+function buildRawtext(){
+  return{rawtext:rootNodes.map(genNode).filter(x=>x!==null)};
+}
+function buildRtCommand(){
+  const json=JSON.stringify(buildRawtext());
+  const target=$("rtTarget").value.trim()||"@a";
+  return rtCmd==="titleraw"
+    ? "/titleraw "+target+" "+rtTitle+" "+json
+    : "/tellraw "+target+" "+json;
+}
+
+/* ---------- プレビュー ---------- */
+function evalNodes(nodes){
+  return nodes.map(evalNode).join("");
+}
+function evalNode(node){
+  switch(node.type){
+    case "text": return node.text||"";
+    case "score": return String(simScores[node.objective]??0);
+    case "selector": return node.selector||"@a";
+    case "translate": {
+      const args=(node.withStr||"").split(",").map(s=>s.trim()).filter(s=>s!=="");
+      let i=0;
+      return (node.key||"").replace(/%s/g,()=>args[i++]??"%s");
+    }
+    case "group": return evalNodes(node.children);
+    case "ternary": {
+      const v=simScores[node.objective]??0;
+      if(v===1)return evalNodes(node.b);
+      if(v===2)return evalNodes(node.c);
+      return "";
+    }
+    case "branch": {
+      const v=simScores[node.objective]??0;
+      if(v>=1&&v<=Math.min(MAX_BRANCHES,node.branches.length))return evalNodes(node.branches[v-1]);
+      return "";
+    }
+    case "bigbranch": {
+      const v=simScores[node.objective]??0;
+      if(v>=1&&v<=Math.min(MAX_BIG_BRANCHES,node.branches.length))return evalNodes(node.branches[v-1]);
+      return "";
+    }
+  }
+  return "";
+}
+function renderSectionText(el,text){
+  el.innerHTML="";
+  let state={color:null,bold:false,italic:false,under:false,strike:false};
+  let buf="";
+  const flush=()=>{
+    if(buf==="")return;
+    const span=document.createElement("span");
+    span.textContent=buf;
+    if(state.color)span.style.color=state.color;
+    if(state.bold)span.style.fontWeight="bold";
+    if(state.italic)span.style.fontStyle="italic";
+    const deco=[state.under?"underline":"",state.strike?"line-through":""].filter(Boolean).join(" ");
+    if(deco)span.style.textDecoration=deco;
+    el.appendChild(span);
+    buf="";
+  };
+  for(let i=0;i<text.length;i++){
+    if(text[i]==="§"&&i+1<text.length){
+      const code=text[i+1].toLowerCase();
+      if(MC_COLORS[code]){flush();state={color:MC_COLORS[code],bold:false,italic:false,under:false,strike:false};i++;continue;}
+      if(code==="l"){flush();state.bold=true;i++;continue;}
+      if(code==="o"){flush();state.italic=true;i++;continue;}
+      if(code==="n"){flush();state.under=true;i++;continue;}
+      if(code==="m"){flush();state.strike=true;i++;continue;}
+      if(code==="r"){flush();state={color:null,bold:false,italic:false,under:false,strike:false};i++;continue;}
+      if(code==="k"){i++;continue;}
+    }
+    buf+=text[i];
+  }
+  flush();
+  if(el.childNodes.length===0)el.textContent="（何も表示されません）";
+}
+function collectObjectives(nodes,set){
+  nodes.forEach(n=>{
+    if((n.type==="score"||n.type==="branch"||n.type==="bigbranch"||n.type==="ternary")&&n.objective)set.add(n.objective);
+    if(n.children)collectObjectives(n.children,set);
+    if(n.b)collectObjectives(n.b,set);
+    if(n.c)collectObjectives(n.c,set);
+    if(n.branches)n.branches.forEach(br=>collectObjectives(br,set));
+  });
+}
+function renderSim(){
+  const set=new Set(); collectObjectives(rootNodes,set);
+  const wrap=$("simWrap"); wrap.innerHTML="";
+  if(set.size===0){$("previewNote").textContent="";return;}
+  const title=document.createElement("div");
+  title.className="f"; title.textContent="スコアを変えてプレビュー（自分の値のつもりで）";
+  wrap.appendChild(title);
+  [...set].sort().forEach(obj=>{
+    if(!(obj in simScores))simScores[obj]=1;
+    const row=document.createElement("div"); row.className="sim-row";
+    const lab=document.createElement("label"); lab.textContent=obj;
+    const stepper=document.createElement("span"); stepper.className="stepper";
+    const minus=document.createElement("button"); minus.textContent="−"; minus.setAttribute("aria-label",obj+"を減らす");
+    const plus=document.createElement("button"); plus.textContent="+"; plus.setAttribute("aria-label",obj+"を増やす");
+    const input=document.createElement("input");
+    input.type="number"; input.value=simScores[obj]; input.setAttribute("aria-label",obj+"の値");
+    input.addEventListener("input",()=>{simScores[obj]=parseInt(input.value,10)||0;updatePreview();});
+    minus.addEventListener("click",()=>{simScores[obj]--;input.value=simScores[obj];updatePreview();});
+    plus.addEventListener("click",()=>{simScores[obj]++;input.value=simScores[obj];updatePreview();});
+    stepper.appendChild(minus); stepper.appendChild(plus);
+    row.appendChild(lab); row.appendChild(input); row.appendChild(stepper);
+    wrap.appendChild(row);
+  });
+  $("previewNote").textContent="分岐はスコア1で1番目、2で2番目を表示。0以下や候補数を超えるとその部分は消えます。";
+}
+function updatePreview(){
+  renderSectionText($("preview"),evalNodes(rootNodes));
+}
+function updateRawtext(){
+  const cmd=buildRtCommand();
+  $("rtCmdOut").innerHTML=highlightCommand(cmd);
+  $("rtJsonOut").innerHTML=highlightText(JSON.stringify(buildRawtext(),null,2));
+  $("rtLen").innerHTML="コマンド長 <b>"+cmd.length+"</b> 文字";
+  renderSim();
+  updatePreview();
+}
+$("rtToCheck").addEventListener("click",()=>{
+  const line=buildRtCommand().replace(/^\//,"");
+  const cur=$("cmdInput").value.trim();
+  $("cmdInput").value=(cur?cur+"\n":"")+line;
+  runCheck(); switchMode("check"); toast("構文チェックに追加しました");
+});
+
+/* ---------- JSON読み込み ---------- */
+function nodesFromRawtextArray(arr){
+  return arr.map(nodeFromJson).filter(Boolean);
+}
+function unwrapGroup(json){
+  /* {"rawtext":[...]} ラッパーなら中身のノード配列 */
+  if(json&&Array.isArray(json.rawtext))return nodesFromRawtextArray(json.rawtext);
+  /* %s%s... グループなら子ノード配列、そうでなければ単一ノード配列 */
+  if(json&&typeof json.translate==="string"&&/^%s+$/.test(json.translate)
+     &&json.with&&Array.isArray(json.with.rawtext)
+     &&json.translate.length===json.with.rawtext.length*2){
+    return nodesFromRawtextArray(json.with.rawtext);
+  }
+  const n=nodeFromJson(json);
+  return n?[n]:[];
+}
+/* %%%%s分岐のJSONなら {name,objective,cands}、そうでなければnull（rawtextラッパーも剥がす） */
+function branchJsonInfo(json){
+  let j=json;
+  if(j&&Array.isArray(j.rawtext)&&j.rawtext.length===1)j=j.rawtext[0];
+  if(j&&j.translate==="%%%%s"&&j.with&&Array.isArray(j.with.rawtext)
+     &&j.with.rawtext.length>=2&&j.with.rawtext[0]&&j.with.rawtext[0].score){
+    const sc=j.with.rawtext[0].score;
+    return{name:sc.name||"*",objective:sc.objective||"",cands:j.with.rawtext.slice(1)};
+  }
+  return null;
+}
+function nodeFromJson(json){
+  if(!json||typeof json!=="object")return null;
+  if(Array.isArray(json.rawtext)){
+    const n=newNode("group");n.children=nodesFromRawtextArray(json.rawtext);return n;
+  }
+  if("text" in json){const n=newNode("text");n.text=String(json.text);return n;}
+  if("score" in json){const n=newNode("score");n.name=json.score.name||"*";n.objective=json.score.objective||"";return n;}
+  if("selector" in json){const n=newNode("selector");n.selector=String(json.selector);return n;}
+  if("translate" in json){
+    const key=String(json.translate);
+    if(key==="%%%%s"&&json.with&&Array.isArray(json.with.rawtext)&&json.with.rawtext.length>=2
+       &&json.with.rawtext[0]&&json.with.rawtext[0].score){
+      const sc=json.with.rawtext[0].score;
+      const cands=json.with.rawtext.slice(1);
+      /* branch 9+: 外側が :array、内側が全部 :element の入れ子なら1ノードに戻す */
+      if(typeof sc.objective==="string"&&sc.objective.endsWith(":array")){
+        const base=sc.objective.slice(0,-6);
+        const inners=cands.map(branchJsonInfo);
+        if(inners.length&&inners.every(x=>x&&x.objective===base+":element")){
+          const flat=inners.flatMap(x=>x.cands);
+          if(flat.length>MAX_BIG_BRANCHES)importTruncated=true;
+          const n=newNode("bigbranch");n.name=sc.name||"*";n.objective=base+":var";
+          n.branches=flat.slice(0,MAX_BIG_BRANCHES).map(unwrapGroup);return n;
+        }
+      }
+      if(cands.length===2){
+        const n=newNode("ternary");n.name=sc.name||"*";n.objective=sc.objective||"";
+        n.b=unwrapGroup(cands[0]);n.c=unwrapGroup(cands[1]);return n;
+      }
+      const n=newNode("branch");n.name=sc.name||"*";n.objective=sc.objective||"";
+      if(cands.length>MAX_BRANCHES)importTruncated=true;
+      n.branches=cands.slice(0,MAX_BRANCHES).map(unwrapGroup);return n;
+    }
+    if(/^%s+$/.test(key)&&json.with&&Array.isArray(json.with.rawtext)){
+      const n=newNode("group");n.children=nodesFromRawtextArray(json.with.rawtext);return n;
+    }
+    const n=newNode("translate");n.key=key;
+    if(Array.isArray(json.with))n.withStr=json.with.join(", ");
+    else if(json.with&&Array.isArray(json.with.rawtext))
+      n.withStr=json.with.rawtext.map(x=>x.text??"").join(", ");
+    return n;
+  }
+  return null;
+}
+$("importBtn").addEventListener("click",()=>{
+  const raw=$("importText").value.trim();
+  const msg=$("importMsg");
+  if(!raw){msg.textContent="JSONを貼ってください";return;}
+  let jsonText=raw;
+  const brace=raw.indexOf("{");
+  if(brace>0)jsonText=raw.slice(brace);
+  let obj;
+  try{obj=JSON.parse(jsonText);}
+  catch(e){msg.textContent="JSONが読めません: "+e.message;return;}
+  if(!obj||!Array.isArray(obj.rawtext)){msg.textContent='{"rawtext":[...]} の形のJSONが必要です';return;}
+  importTruncated=false;
+  rootNodes=nodesFromRawtextArray(obj.rawtext);
+  renderTree();
+  msg.textContent=rootNodes.length+"ノードを読み込みました"
+    +(importTruncated?"（分岐が上限を超えたため、超過分は切り捨てました。branchは"+MAX_BRANCHES+"個、branch 9+は"+MAX_BIG_BRANCHES+"個までです）":"");
+  toast("読み込みました");
+});
+
+/* ---------- 初期ノード: スキル表示の例 ---------- */
+(function initRawtext(){
+  const t1=newNode("text"); t1.text="§";
+  const br=newNode("branch"); br.name="*"; br.objective="skill";
+  br.branches=["8スキルなし(A)","b挨拶","cスキルC","dスキルD","eスキルE","fスキルF"].map(s=>{
+    const t=newNode("text"); t.text=s; return [t];
+  });
+  const t2=newNode("text"); t2.text="§r | ct: §";
+  const br2=newNode("branch"); br2.name="*"; br2.objective="hasct";
+  br2.branches=["a","c"].map(s=>{const t=newNode("text");t.text=s;return[t];});
+  const sc=newNode("score"); sc.name="*"; sc.objective="ct";
+  rootNodes=[t1,br,t2,br2,sc];
+  renderTree();
+})();
+
+/* ================================================================
+   executeビルダー
+================================================================ */
+const EXEC_TYPES={
+  as:{label:"AS",color:"#4da3e8",desc:"実行者を変える"},
+  at:{label:"AT",color:"#4da3e8",desc:"実行位置を変える"},
+  ifEntity:{label:"IF ENTITY",color:"#57c93e",desc:"対象がいたら"},
+  unlessEntity:{label:"UNLESS ENTITY",color:"#e5534b",desc:"対象がいなければ"},
+  ifScore:{label:"IF SCORE",color:"#57c93e",desc:"スコア条件を満たしたら"},
+  unlessScore:{label:"UNLESS SCORE",color:"#e5534b",desc:"スコア条件を満たさなければ"},
+  ifBlock:{label:"IF BLOCK",color:"#57c93e",desc:"その場所がそのブロックなら"},
+  unlessBlock:{label:"UNLESS BLOCK",color:"#e5534b",desc:"その場所がそのブロックでなければ"},
+  ifBlocks:{label:"IF BLOCKS",color:"#57c93e",desc:"範囲が一致したら"},
+  unlessBlocks:{label:"UNLESS BLOCKS",color:"#e5534b",desc:"範囲が一致しなければ"},
+  positioned:{label:"POSITIONED",color:"#2cbaa8",desc:"実行位置を指定"},
+  rotated:{label:"ROTATED",color:"#2cbaa8",desc:"実行方向を指定"},
+  facing:{label:"FACING",color:"#2cbaa8",desc:"対象の方を向く"},
+  anchored:{label:"ANCHORED",color:"#b07fe8",desc:"^座標の起点（目/足）"},
+  in:{label:"IN",color:"#b07fe8",desc:"ディメンションを指定"},
+  align:{label:"ALIGN",color:"#b07fe8",desc:"座標を整数に丸める"}
+};
+let execSeq=0;
+function newExecBlock(type){
+  const b={id:++execSeq,type};
+  if(["as","at","ifEntity","unlessEntity"].includes(type))
+    b.selector=(type==="as")?"@a":"@s";
+  if(type==="ifScore"||type==="unlessScore")
+    Object.assign(b,{target:"@s",objective:"",mode:"matches",range:"1..",op:">",target2:"@s",objective2:""});
+  if(type==="ifBlock"||type==="unlessBlock")
+    Object.assign(b,{pos:"~ ~-1 ~",block:"",states:""});
+  if(type==="ifBlocks"||type==="unlessBlocks")
+    Object.assign(b,{begin:"~ ~ ~",end:"~ ~ ~",dest:"~ ~ ~",mask:""});
+  if(type==="positioned")Object.assign(b,{mode:"pos",pos:"~ ~ ~",selector:"@s"});
+  if(type==="rotated")Object.assign(b,{mode:"rot",rot:"~ ~",selector:"@s"});
+  if(type==="facing")Object.assign(b,{mode:"pos",pos:"~ ~ ~",selector:"@s",anchor:"eyes"});
+  if(type==="anchored")b.anchor="eyes";
+  if(type==="in")b.dim="overworld";
+  if(type==="align")b.axes="xyz";
+  return b;
+}
+let execBlocks=[];
+function execSample(){
+  const mk=(type,props)=>Object.assign(newExecBlock(type),props||{});
+  execBlocks=[
+    mk("as",{selector:"@a"}),
+    mk("at",{selector:"@s"}),
+    mk("unlessEntity",{selector:"@s[dx=0,y=~1.5]"}),
+    mk("ifEntity",{selector:"@s[dx=0,y=~1.4]"})
+  ];
+  $("execRun").value="tag @s add sneaking";
+  renderExec();
+}
+function execBlockString(b){
+  const t=v=>(v||"").trim();
+  switch(b.type){
+    case "as": return "as "+t(b.selector);
+    case "at": return "at "+t(b.selector);
+    case "ifEntity": return "if entity "+t(b.selector);
+    case "unlessEntity": return "unless entity "+t(b.selector);
+    case "ifScore": case "unlessScore": {
+      const head=(b.type==="ifScore"?"if":"unless")+" score "+t(b.target)+" "+t(b.objective);
+      return b.mode==="matches"
+        ? head+" matches "+t(b.range)
+        : head+" "+b.op+" "+t(b.target2)+" "+t(b.objective2);
+    }
+    case "ifBlock": case "unlessBlock":
+      return (b.type==="ifBlock"?"if":"unless")+" block "+t(b.pos)+" "+t(b.block)
+        +(t(b.states)?" "+t(b.states):"");
+    case "ifBlocks": case "unlessBlocks":
+      return (b.type==="ifBlocks"?"if":"unless")+" blocks "+t(b.begin)+" "+t(b.end)+" "+t(b.dest)
+        +(b.mask?" "+b.mask:"");
+    case "positioned": return b.mode==="as"?"positioned as "+t(b.selector):"positioned "+t(b.pos);
+    case "rotated": return b.mode==="as"?"rotated as "+t(b.selector):"rotated "+t(b.rot);
+    case "facing": return b.mode==="entity"
+      ? "facing entity "+t(b.selector)+(b.anchor?" "+b.anchor:"")
+      : "facing "+t(b.pos);
+    case "anchored": return "anchored "+b.anchor;
+    case "in": return "in "+b.dim;
+    case "align": return "align "+t(b.axes);
+  }
+  return "";
+}
+function buildExecute(){
+  const run=$("execRun").value.trim().replace(/^\//,"");
+  const parts=execBlocks.map(execBlockString).filter(s=>s.trim()!=="");
+  return "execute"+(parts.length?" "+parts.join(" "):"")+" run"+(run?" "+run:"");
+}
+function updateExecute(){
+  const cmd=buildExecute();
+  $("execOut").innerHTML=highlightCommand(cmd);
+  $("execLen").innerHTML="コマンド長 <b>"+cmd.length+"</b> 文字";
+  const msgs=[];
+  if(execBlocks.length===0)
+    msgs.push({lv:"warn",t:"サブコマンドがありません。<code>execute run ...</code> はそのまま実行するだけになります"});
+  execBlocks.forEach((b,i)=>{
+    const name=EXEC_TYPES[b.type].label;
+    if(b.type==="align"&&!/^[xyz]{1,3}$/.test((b.axes||"").trim()))
+      msgs.push({lv:"err",t:name+" : 軸は x/y/z の組み合わせです（例: xz）"});
+    if((b.type==="ifScore"||b.type==="unlessScore")){
+      if(!b.objective.trim())msgs.push({lv:"err",t:name+" : objectiveが空です"});
+      if(b.mode==="matches"){const e=checkRange(b.range.trim());if(e)msgs.push({lv:"err",t:name+" : "+e});}
+      else if(!b.objective2.trim())msgs.push({lv:"err",t:name+" : 比較先のobjectiveが空です"});
+    }
+    if((b.type==="ifBlock"||b.type==="unlessBlock")&&!b.block.trim())
+      msgs.push({lv:"err",t:name+" : ブロックIDが空です"});
+    void i;
+  });
+  checkLine(cmd).msgs.forEach(m=>msgs.push(m));
+  $("execMsgs").innerHTML=msgs.length
+    ? msgs.map(m=>'<div class="msg"><span class="dot '+m.lv+'"></span><span>'+m.t+"</span></div>").join("")
+    : '<div class="msg"><span class="dot ok"></span><span style="color:var(--sub)">問題なし</span></div>';
+}
+/* フィールド生成ヘルパー */
+function execField(label,value,onInput,placeholder){
+  return fieldRow(label,value,onInput,placeholder,updateExecute);
+}
+function execSelectorField(label,block,key){
+  const wrap=document.createElement("div"); wrap.className="grow"; wrap.style.minWidth="180px";
+  const lab=document.createElement("label"); lab.className="f"; lab.textContent=label;
+  const row=document.createElement("div"); row.className="row"; row.style.gap="6px";
+  const input=document.createElement("input"); input.type="text"; input.value=block[key]||"";
+  input.placeholder="@a[tag=skill]"; input.style.fontFamily="var(--mono)"; input.className="grow";
+  input.addEventListener("input",()=>{block[key]=input.value;updateExecute();});
+  const ins=document.createElement("button");
+  ins.className="btn dark small"; ins.textContent="セレクタ挿入";
+  ins.title="セレクタビルダーの現在の内容を入れる";
+  ins.addEventListener("click",()=>{block[key]=buildSelector();input.value=block[key];updateExecute();toast("セレクタを入れました");});
+  row.appendChild(input); row.appendChild(ins);
+  wrap.appendChild(lab); wrap.appendChild(row);
+  return wrap;
+}
+function execSeg(options,current,onPick){
+  const seg=document.createElement("span"); seg.className="seg small";
+  options.forEach(([v,label])=>{
+    const b=document.createElement("button"); b.textContent=label;
+    if(v===current)b.classList.add("on");
+    b.addEventListener("click",()=>onPick(v));
+    seg.appendChild(b);
+  });
+  const wrap=document.createElement("div");
+  const lab=document.createElement("label"); lab.className="f"; lab.textContent="方式";
+  wrap.appendChild(lab); wrap.appendChild(seg);
+  return wrap;
+}
+function execSelect(label,options,current,onPick){
+  const wrap=document.createElement("div");
+  const lab=document.createElement("label"); lab.className="f"; lab.textContent=label;
+  const sel=document.createElement("select");
+  options.forEach(([v,text])=>{
+    const o=document.createElement("option"); o.value=v; o.textContent=text;
+    if(v===current)o.selected=true;
+    sel.appendChild(o);
+  });
+  sel.addEventListener("change",()=>{onPick(sel.value);updateExecute();});
+  wrap.appendChild(lab); wrap.appendChild(sel);
+  return wrap;
+}
+function execBlockUI(block){
+  const meta=EXEC_TYPES[block.type];
+  const el=document.createElement("div"); el.className="node";
+  const head=document.createElement("div"); head.className="nhead";
+  head.innerHTML='<span class="ntag" style="background:'+meta.color+'">'+meta.label+'</span>'+
+    '<span class="bdesc" style="font-size:12px;color:var(--dim)">'+esc(meta.desc)+'</span><span class="sp"></span>';
+  const idx=()=>execBlocks.findIndex(b=>b.id===block.id);
+  const mkBtn=(label,title,fn)=>{
+    const b=document.createElement("button");
+    b.className="icon-btn"; b.textContent=label; b.title=title; b.setAttribute("aria-label",title);
+    b.addEventListener("click",fn); head.appendChild(b);
+  };
+  mkBtn("↑","上へ",()=>{const i=idx();if(i>0){[execBlocks[i-1],execBlocks[i]]=[execBlocks[i],execBlocks[i-1]];renderExec();}});
+  mkBtn("↓","下へ",()=>{const i=idx();if(i<execBlocks.length-1){[execBlocks[i+1],execBlocks[i]]=[execBlocks[i],execBlocks[i+1]];renderExec();}});
+  mkBtn("⧉","複製",()=>{
+    const copy=JSON.parse(JSON.stringify(block)); copy.id=++execSeq;
+    execBlocks.splice(idx()+1,0,copy); renderExec();
+  });
+  const del=document.createElement("button");
+  del.className="btn danger small"; del.textContent="削除";
+  del.addEventListener("click",()=>{execBlocks.splice(idx(),1);renderExec();});
+  head.appendChild(del);
+  el.appendChild(head);
+
+  const body=document.createElement("div");
+  const row=document.createElement("div"); row.className="row";
+  const t=block.type;
+  if(["as","at","ifEntity","unlessEntity"].includes(t)){
+    row.appendChild(execSelectorField("セレクタ",block,"selector"));
+  }else if(t==="ifScore"||t==="unlessScore"){
+    row.appendChild(execSelectorField("対象",block,"target"));
+    row.appendChild(execField("objective",block.objective,v=>block.objective=v,"ct"));
+    row.appendChild(execSeg([["matches","matches 範囲"],["cmp","比較"]],block.mode,
+      v=>{block.mode=v;renderExec();}));
+    if(block.mode==="matches"){
+      row.appendChild(execField("範囲",block.range,v=>block.range=v,"1.. / ..0 / 2..5"));
+    }else{
+      row.appendChild(execSelect("演算子",
+        [["<","<"],["<=","<="],["=","="],[">=",">="],[">",">"]],block.op,v=>block.op=v));
+      row.appendChild(execSelectorField("比較先",block,"target2"));
+      row.appendChild(execField("比較先objective",block.objective2,v=>block.objective2=v,"max"));
+    }
+  }else if(t==="ifBlock"||t==="unlessBlock"){
+    row.appendChild(execField("座標 x y z",block.pos,v=>block.pos=v,"~ ~-1 ~"));
+    row.appendChild(execField("ブロックID",block.block,v=>block.block=v,"minecraft:stone"));
+    row.appendChild(execField("ブロック状態（任意）",block.states,v=>block.states=v,'["open_bit"=true]'));
+  }else if(t==="ifBlocks"||t==="unlessBlocks"){
+    row.appendChild(execField("開始 x y z",block.begin,v=>block.begin=v,"~ ~ ~"));
+    row.appendChild(execField("終了 x y z",block.end,v=>block.end=v,"~2 ~2 ~2"));
+    row.appendChild(execField("比較先 x y z",block.dest,v=>block.dest=v,"100 64 100"));
+    row.appendChild(execSelect("モード",
+      [["","指定なし（all）"],["all","all"],["masked","masked"]],block.mask,v=>block.mask=v));
+  }else if(t==="positioned"){
+    row.appendChild(execSeg([["pos","座標"],["as","as セレクタ"]],block.mode,
+      v=>{block.mode=v;renderExec();}));
+    if(block.mode==="as")row.appendChild(execSelectorField("セレクタ",block,"selector"));
+    else row.appendChild(execField("座標 x y z",block.pos,v=>block.pos=v,"~ ~1.5 ~"));
+  }else if(t==="rotated"){
+    row.appendChild(execSeg([["rot","yaw pitch"],["as","as セレクタ"]],block.mode,
+      v=>{block.mode=v;renderExec();}));
+    if(block.mode==="as")row.appendChild(execSelectorField("セレクタ",block,"selector"));
+    else row.appendChild(execField("yaw pitch",block.rot,v=>block.rot=v,"~ ~"));
+  }else if(t==="facing"){
+    row.appendChild(execSeg([["pos","座標"],["entity","entity"]],block.mode,
+      v=>{block.mode=v;renderExec();}));
+    if(block.mode==="entity"){
+      row.appendChild(execSelectorField("セレクタ",block,"selector"));
+      row.appendChild(execSelect("起点",
+        [["eyes","eyes（目）"],["feet","feet（足）"],["","指定なし"]],block.anchor,v=>block.anchor=v));
+    }else row.appendChild(execField("座標 x y z",block.pos,v=>block.pos=v,"~ ~ ~10"));
+  }else if(t==="anchored"){
+    row.appendChild(execSelect("起点",
+      [["eyes","eyes（目）"],["feet","feet（足）"]],block.anchor,v=>block.anchor=v));
+  }else if(t==="in"){
+    row.appendChild(execSelect("ディメンション",
+      [["overworld","overworld"],["nether","nether"],["the_end","the_end"]],block.dim,v=>block.dim=v));
+  }else if(t==="align"){
+    row.appendChild(execField("軸（x/y/z）",block.axes,v=>block.axes=v,"xyz"));
+  }
+  body.appendChild(row);
+  el.appendChild(body);
+  return el;
+}
+function renderExec(){
+  const c=$("execBlocks"); c.innerHTML="";
+  if(execBlocks.length===0){
+    const p=document.createElement("p");
+    p.className="hint"; p.style.margin="0 0 4px";
+    p.textContent="まだブロックがありません。下のボタンで追加してください。";
+    c.appendChild(p);
+  }
+  execBlocks.forEach(b=>c.appendChild(execBlockUI(b)));
+  updateExecute();
+}
+function execAddBar(el,cap,types){
+  el.innerHTML='<span class="cap">'+esc(cap)+"</span>";
+  types.forEach(type=>{
+    const b=document.createElement("button");
+    b.className="btn small "+(type.startsWith("unless")?"dark":"green");
+    b.textContent="+ "+EXEC_TYPES[type].label.toLowerCase();
+    b.addEventListener("click",()=>{execBlocks.push(newExecBlock(type));renderExec();});
+    el.appendChild(b);
+  });
+}
+execAddBar($("execAddCond"),"条件:",
+  ["ifEntity","unlessEntity","ifScore","unlessScore","ifBlock","unlessBlock","ifBlocks","unlessBlocks"]);
+execAddBar($("execAddPos"),"対象・位置:",
+  ["as","at","positioned","rotated","facing","anchored","in","align"]);
+$("execRun").addEventListener("input",updateExecute);
+$("execSampleBtn").addEventListener("click",execSample);
+$("execClearBtn").addEventListener("click",()=>{execBlocks=[];$("execRun").value="";renderExec();});
+$("execRunFromRawtext").addEventListener("click",()=>{
+  $("execRun").value=buildRtCommand().replace(/^\//,"");
+  updateExecute(); toast("rawtextコマンドを入れました");
+});
+$("execRunNested").addEventListener("click",()=>{
+  const cur=$("execRun").value.trim().replace(/^\//,"");
+  $("execRun").value="execute as @s run "+(cur||"say hi");
+  updateExecute();
+});
+$("execToCheck").addEventListener("click",()=>{
+  const cur=$("cmdInput").value.trim();
+  $("cmdInput").value=(cur?cur+"\n":"")+buildExecute();
+  runCheck(); switchMode("check"); toast("構文チェックに追加しました");
+});
+/* 既存executeの分解 */
+function parseExecute(text){
+  const words=splitWords(text.trim().replace(/^\//,""));
+  if(words[0]!=="execute")throw new Error("executeで始まるコマンドを貼ってください");
+  const blocks=[]; let i=1;
+  const need=(n,what)=>{if(i+n>words.length)throw new Error(what+" の引数が足りません");};
+  const readCoords=(ws,start,count,what)=>{
+    const parts=[]; let j=start;
+    while(parts.length<count&&j<ws.length){
+      const p=splitCoordToken(ws[j]);
+      if(!p)break;
+      parts.push(...p); j++;
+    }
+    if(parts.length!==count)throw new Error(what+" の座標が読めません");
+    return{parts,next:j};
+  };
+  while(i<words.length){
+    const w=words[i];
+    if(w==="run"){
+      return{blocks,run:words.slice(i+1).join(" ")};
+    }
+    if(w==="as"||w==="at"){
+      need(2,w); const b=newExecBlock(w); b.selector=words[i+1]; blocks.push(b); i+=2;
+    }else if(w==="if"||w==="unless"){
+      const kind=words[i+1], pre=w==="if"?"if":"unless";
+      if(kind==="entity"){
+        need(3,w); const b=newExecBlock(pre+"Entity"); b.selector=words[i+2]; blocks.push(b); i+=3;
+      }else if(kind==="score"){
+        need(4,w); const b=newExecBlock(pre+"Score");
+        b.target=words[i+2]; b.objective=words[i+3];
+        if(words[i+4]==="matches"){
+          need(6,w); b.mode="matches"; b.range=words[i+5]; i+=6;
+        }else{
+          need(7,w); b.mode="cmp"; b.op=words[i+4]; b.target2=words[i+5]; b.objective2=words[i+6]; i+=7;
+        }
+        blocks.push(b);
+      }else if(kind==="block"){
+        const b=newExecBlock(pre+"Block");
+        const got=readCoords(words,i+2,3,w+" block");
+        b.pos=got.parts.join(" "); i=got.next;
+        need(1,w+" block"); b.block=words[i]; i++;
+        if(words[i]&&words[i].startsWith("[")){b.states=words[i];i++;}
+        blocks.push(b);
+      }else if(kind==="blocks"){
+        const b=newExecBlock(pre+"Blocks");
+        const got=readCoords(words,i+2,9,w+" blocks");
+        b.begin=got.parts.slice(0,3).join(" ");
+        b.end=got.parts.slice(3,6).join(" ");
+        b.dest=got.parts.slice(6,9).join(" "); i=got.next;
+        if(words[i]==="all"||words[i]==="masked"){b.mask=words[i];i++;}
+        blocks.push(b);
+      }else throw new Error(w+" の後ろが読めません: "+(kind||"（なし）"));
+    }else if(w==="positioned"||w==="rotated"){
+      const b=newExecBlock(w);
+      if(words[i+1]==="as"){need(3,w);b.mode="as";b.selector=words[i+2];i+=3;}
+      else if(w==="positioned"){b.mode="pos";const got=readCoords(words,i+1,3,w);b.pos=got.parts.join(" ");i=got.next;}
+      else{b.mode="rot";const got=readCoords(words,i+1,2,w);b.rot=got.parts.join(" ");i=got.next;}
+      blocks.push(b);
+    }else if(w==="facing"){
+      const b=newExecBlock("facing");
+      if(words[i+1]==="entity"){
+        need(3,w); b.mode="entity"; b.selector=words[i+2]; i+=3;
+        if(words[i]==="eyes"||words[i]==="feet"){b.anchor=words[i];i++;}
+        else b.anchor="";
+      }else{b.mode="pos";const got=readCoords(words,i+1,3,w);b.pos=got.parts.join(" ");i=got.next;}
+      blocks.push(b);
+    }else if(w==="anchored"){
+      need(2,w); const b=newExecBlock("anchored"); b.anchor=words[i+1]; blocks.push(b); i+=2;
+    }else if(w==="in"){
+      need(2,w); const b=newExecBlock("in"); b.dim=words[i+1]; blocks.push(b); i+=2;
+    }else if(w==="align"){
+      need(2,w); const b=newExecBlock("align"); b.axes=words[i+1]; blocks.push(b); i+=2;
+    }else throw new Error("読めないサブコマンドです: "+w);
+  }
+  throw new Error("run が見つかりません");
+}
+$("execImportBtn").addEventListener("click",()=>{
+  const raw=$("execImportText").value.trim();
+  const msg=$("execImportMsg");
+  if(!raw){msg.textContent="executeコマンドを貼ってください";return;}
+  try{
+    const parsed=parseExecute(raw);
+    execBlocks=parsed.blocks;
+    $("execRun").value=parsed.run;
+    renderExec();
+    msg.textContent=parsed.blocks.length+"ブロックに分解しました";
+    toast("読み込みました");
+  }catch(e){msg.textContent=e.message;}
+});
+execSample();
+</script>
+</body>
+</html>
