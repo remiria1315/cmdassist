@@ -200,6 +200,12 @@
   .nested.branchy{border-left-color:var(--green)}
   .nested .ntitle{font-size:11px;font-weight:800;color:var(--sub);margin:3px 0 4px;display:flex;gap:4px;align-items:center}
   .nested .ntitle .sp{flex:1}
+  /* branch / group 系の折りたたみ */
+  .icon-btn.collapse-btn{width:20px;height:20px;min-height:20px;font-size:11px}
+  .node.collapsed{padding-top:4px;padding-bottom:4px}
+  .node.collapsed .nhead{margin-bottom:0}
+  .nested.collapsed .ntitle{margin-bottom:0}
+  .node-summary{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .addbar{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;padding-top:6px;border-top:2px dashed #454647}
   .addbar .cap{font-size:12px;font-weight:800;color:var(--dim);align-self:center}
 

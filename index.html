@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+1p:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261228-compact-all">
+<link rel="stylesheet" href="style.css?v=20261228-collapse-nodes">
 </head>
 <body>
 <div class="app">
@@ -174,7 +174,7 @@
             </div>
           </div>
           <div class="panel">
-            <h2>ノード</h2>
+            <h2>ノード<span class="sp"></span><button class="btn dark small" id="collapseAllBtn" title="branch / group 系を全部折りたたむ">全部折りたたむ</button><button class="btn dark small" id="expandAllBtn" title="branch / group 系を全部展開する">全部展開</button></h2>
             <div id="rootNodes"></div>
             <div class="addbar" id="rootAdd"></div>
           </div>
@@ -1658,11 +1658,75 @@ function nodeListUI(nodes,parentArray){
   frag.appendChild(bar);
   return frag;
 }
+/* branch / group 系は折りたためる（常時展開だと場所を取るため）。
+   ノード自体は node.collapsed、各分岐の中身は配列をキーにした WeakSet で状態を持つ */
+const collapsedBranchLists=new WeakSet();
+const CONTAINER_TYPES=new Set(["group","ternary","branch","bigbranch"]);
+function countNodes(nodes){
+  let n=0;
+  (nodes||[]).forEach(node=>{
+    n++;
+    if(node.children)n+=countNodes(node.children);
+    if(node.b)n+=countNodes(node.b);
+    if(node.c)n+=countNodes(node.c);
+    if(node.branches)node.branches.forEach(br=>{n+=countNodes(br);});
+  });
+  return n;
+}
+function nodeSummary(node){
+  if(node.type==="group")return "子 "+node.children.length+" 個（中身 全 "+countNodes(node.children)+" ノード）";
+  if(node.type==="ternary")
+    return (node.objective||"objective未設定")+" ・ 2択（中身 全 "+(countNodes(node.b)+countNodes(node.c))+" ノード）";
+  if(node.type==="branch"||node.type==="bigbranch"){
+    const inner=node.branches.reduce((a,br)=>a+countNodes(br),0);
+    return (node.objective||"objective未設定")+" ・ 分岐 "+node.branches.length+" 個（中身 全 "+inner+" ノード）";
+  }
+  return "";
+}
+function collapseBtn(collapsed,label,onToggle){
+  const b=document.createElement("button");
+  b.type="button"; b.className="icon-btn collapse-btn";
+  b.textContent=collapsed?"▸":"▾";
+  b.title=(collapsed?"展開する: ":"折りたたむ: ")+label;
+  b.setAttribute("aria-label",b.title);
+  b.setAttribute("aria-expanded",String(!collapsed));
+  b.addEventListener("click",onToggle);
+  return b;
+}
+function setAllCollapsed(collapsed){
+  (function walk(nodes){
+    (nodes||[]).forEach(node=>{
+      if(CONTAINER_TYPES.has(node.type))node.collapsed=collapsed;
+      if(node.children)walk(node.children);
+      [node.b,node.c].forEach(list=>{
+        if(!list)return;
+        if(collapsed)collapsedBranchLists.add(list);else collapsedBranchLists.delete(list);
+        walk(list);
+      });
+      if(node.branches)node.branches.forEach(br=>{
+        if(collapsed)collapsedBranchLists.add(br);else collapsedBranchLists.delete(br);
+        walk(br);
+      });
+    });
+  })(rootNodes);
+  renderTree();
+}
 function branchBlock(title,nodes,onDelete){
+  const collapsed=collapsedBranchLists.has(nodes);
   const box=document.createElement("div");
-  box.className="nested branchy";
+  box.className="nested branchy"+(collapsed?" collapsed":"");
   const head=document.createElement("div"); head.className="ntitle";
-  head.innerHTML="<span>"+esc(title)+'</span><span class="sp"></span>';
+  head.appendChild(collapseBtn(collapsed,title,()=>{
+    if(collapsed)collapsedBranchLists.delete(nodes);else collapsedBranchLists.add(nodes);
+    renderTree();
+  }));
+  const titleEl=document.createElement("span"); titleEl.textContent=title; head.appendChild(titleEl);
+  if(collapsed){
+    const sum=document.createElement("span"); sum.className="node-summary";
+    sum.textContent="中身 "+countNodes(nodes)+" ノード";
+    head.appendChild(sum);
+  }
+  const sp=document.createElement("span"); sp.className="sp"; head.appendChild(sp);
   if(onDelete){
     const del=document.createElement("button");
     del.className="icon-btn danger"; del.textContent="✕"; del.title="この分岐を削除"; del.setAttribute("aria-label","この分岐を削除");
@@ -1670,21 +1734,33 @@ function branchBlock(title,nodes,onDelete){
     head.appendChild(del);
   }
   box.appendChild(head);
-  box.appendChild(nodeListUI(nodes,nodes));
+  if(!collapsed)box.appendChild(nodeListUI(nodes,nodes));
   return box;
 }
 function nodeUI(node,parentArray){
-  const el=document.createElement("div"); el.className="node";
+  const isContainer=CONTAINER_TYPES.has(node.type);
+  const collapsed=isContainer&&!!node.collapsed;
+  const el=document.createElement("div"); el.className="node"+(collapsed?" collapsed":"");
   const head=document.createElement("div"); head.className="nhead";
+  if(isContainer)head.appendChild(collapseBtn(collapsed,node.type.toUpperCase(),()=>{
+    node.collapsed=!node.collapsed; renderTree();
+  }));
   const tagLabel=node.type==="branch"?"BRANCH "+node.branches.length+"/"+MAX_BRANCHES
     :node.type==="bigbranch"?"BRANCH 9+ "+node.branches.length+"/"+MAX_BIG_BRANCHES
     :node.type.toUpperCase();
-  head.innerHTML='<span class="ntag '+node.type+'">'+tagLabel+'</span>';
+  const tag=document.createElement("span");
+  tag.className="ntag "+node.type; tag.textContent=tagLabel;
+  head.appendChild(tag);
   if(NODE_HELP[node.type])head.appendChild(helpBtn(
     node.type==="bigbranch"
       ? NODE_HELP.bigbranch+" 現在: "+bigBranchObjectives(node).var+" → 棚 "+
         bigBranchObjectives(node).array+" / 要素 "+bigBranchObjectives(node).element+"。"
       : NODE_HELP[node.type]));
+  if(collapsed){
+    const sum=document.createElement("span"); sum.className="node-summary";
+    sum.textContent=nodeSummary(node); sum.title=sum.textContent;
+    head.appendChild(sum);
+  }
   const sp=document.createElement("span"); sp.className="sp"; head.appendChild(sp);
   const idx=()=>parentArray.findIndex(n=>n.id===node.id);
   const mkBtn=(label,title,fn)=>{
@@ -1705,6 +1781,7 @@ function nodeUI(node,parentArray){
   del.addEventListener("click",()=>{parentArray.splice(idx(),1);renderTree();});
   head.appendChild(del);
   el.appendChild(head);
+  if(collapsed)return el;
 
   const body=document.createElement("div");
   if(node.type==="text"){
@@ -1808,6 +1885,8 @@ function renderTree(){
   updateRawtext();
 }
 wireAddBar($("rootAdd"),()=>rootNodes);
+$("collapseAllBtn").addEventListener("click",()=>setAllCollapsed(true));
+$("expandAllBtn").addEventListener("click",()=>setAllCollapsed(false));
 
 /* ---------- branch 9+（Dynamic Displays方式: 棚×要素の入れ子） ---------- */
 function bigBranchObjectives(node){
