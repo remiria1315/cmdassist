@@ -100,29 +100,31 @@
   .dot.ok{background:#57c93e}.dot.err{background:var(--red)}.dot.warn{background:var(--amber)}.dot.info{background:var(--blue)}
 
   /* ---------- checker ---------- */
-  .check-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+  .check-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}
   .exec-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
-  #cmdInput{min-height:430px}
+  #cmdInput{height:clamp(520px,64dvh,780px);min-height:520px}
 
   /* ---------- syntax highlight editor ---------- */
   .editor{position:relative;background:var(--inset);border:2px solid var(--line);border-radius:2px;
     box-shadow:inset 0 2px 4px rgba(0,0,0,.55)}
   .editor:focus-within{border-color:var(--green-hi)}
   /* ハイライト(pre)と入力(textarea)は文字計量を完全に一致させる。
-     どちらかだけ太字/斜体・字間・タブ幅が違うと折り返し位置がずれ、
-     選択範囲とカーソルが表示文字から浮く。 */
-  .editor .hl,#cmdInput{margin:0;padding:8px 10px;
-    font-family:var(--mono);font-size:13px;font-weight:400;font-style:normal;
-    line-height:1.7;letter-spacing:0;tab-size:4;
+     どちらかだけ太字/斜体・字間・タブ幅が違うと文字位置がずれ、
+     選択範囲とカーソルが表示文字から浮く。
+     折り返しはしない(長い行は横スクロール)。 */
+  .editor .hl,#cmdInput{margin:0;padding:10px 12px;
+    font-family:var(--mono);font-size:14px;font-weight:400;font-style:normal;
+    line-height:1.65;letter-spacing:0;tab-size:4;
     font-kerning:none;font-variant-ligatures:none;
-    white-space:pre-wrap;word-break:break-all;overflow-wrap:anywhere}
+    white-space:pre;word-break:normal;overflow-wrap:normal}
   .editor .hl{position:absolute;inset:0;overflow:hidden;pointer-events:none;color:var(--text)}
-  .editor .hl code{font:inherit;display:block;white-space:inherit;word-break:inherit;overflow-wrap:inherit}
+  .editor .hl code{font:inherit;display:block;width:max-content;min-width:100%;
+    white-space:inherit;word-break:inherit;overflow-wrap:inherit}
   /* エディタ内だけ太字/斜体を殺す(結果表示・凡例では維持)。
      textarea側は全文字が通常ウェイトで配置されるため。 */
   .editor .hl span{font-weight:inherit;font-style:inherit}
   #cmdInput{position:relative;z-index:2;display:block;background:transparent;border:none;box-shadow:none;
-    color:transparent;caret-color:#fff;overflow-x:hidden;overflow-y:auto}
+    color:transparent;caret-color:#fff;overflow-x:auto;overflow-y:auto}
   #cmdInput::selection{background:rgba(90,168,67,.35);color:transparent}
   .legend{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:9px;font-size:11.5px;color:var(--dim)}
   .legend span{font-family:var(--mono)}
@@ -248,7 +250,7 @@
   @media (max-width:980px){
     .check-grid,.sel-grid,.rt-grid,.exec-grid{grid-template-columns:minmax(0,1fr)}
     .sticky{position:static}
-    #cmdInput{min-height:260px}
+    #cmdInput{height:clamp(340px,54dvh,560px);min-height:340px}
   }
   @media (max-width:720px){
     .app{grid-template-columns:minmax(0,1fr)}

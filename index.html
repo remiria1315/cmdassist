@@ -50,7 +50,7 @@
           </h2>
           <div class="editor">
             <pre class="hl" aria-hidden="true"><code id="hlCode"></code></pre>
-            <textarea id="cmdInput" spellcheck="false" aria-label="コマンド列"></textarea>
+            <textarea id="cmdInput" wrap="off" spellcheck="false" aria-label="コマンド列"></textarea>
           </div>
           <div class="legend" aria-hidden="true">
             <span class="tk-cmd">コマンド</span><span class="tk-exec">execute</span>
@@ -988,11 +988,14 @@ function syncHighlight(){
 }
 function syncHighlightScroll(){
   const ta=$("cmdInput");
-  /* textareaにだけ縦スクロールバーが出ると、その分だけ入力側の折り返し幅が
-     ハイライト側より狭くなり、長い行で折り返し位置・選択・カーソルがずれる。
-     ハイライト側の右端をスクロールバー幅ぶん寄せて幅を揃える。 */
+  /* textareaにだけスクロールバーが出ると、その分だけ入力側の表示領域が
+     ハイライト側より狭くなり、選択・カーソルが表示文字から浮く。
+     ハイライト側の右端・下端をスクロールバー分寄せて表示領域を揃える
+     (折り返しなし・横スクロールなので縦横どちらも)。 */
   const sbw=Math.max(0,ta.offsetWidth-ta.clientWidth);
+  const sbh=Math.max(0,ta.offsetHeight-ta.clientHeight);
   $("hlCode").parentElement.style.right=sbw+"px";
+  $("hlCode").parentElement.style.bottom=sbh+"px";
   $("hlCode").style.transform="translate("+(-ta.scrollLeft)+"px,"+(-ta.scrollTop)+"px)";
 }
 $("cmdInput").addEventListener("scroll",syncHighlightScroll);
