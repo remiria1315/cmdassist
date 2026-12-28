@@ -988,9 +988,17 @@ function syncHighlight(){
 }
 function syncHighlightScroll(){
   const ta=$("cmdInput");
+  /* textareaにだけ縦スクロールバーが出ると、その分だけ入力側の折り返し幅が
+     ハイライト側より狭くなり、長い行で折り返し位置・選択・カーソルがずれる。
+     ハイライト側の右端をスクロールバー幅ぶん寄せて幅を揃える。 */
+  const sbw=Math.max(0,ta.offsetWidth-ta.clientWidth);
+  $("hlCode").parentElement.style.right=sbw+"px";
   $("hlCode").style.transform="translate("+(-ta.scrollLeft)+"px,"+(-ta.scrollTop)+"px)";
 }
 $("cmdInput").addEventListener("scroll",syncHighlightScroll);
+/* ウィンドウ/textareaのリサイズでスクロールバーの有無が変わっても追従する */
+if(window.ResizeObserver)new ResizeObserver(syncHighlightScroll).observe($("cmdInput"));
+window.addEventListener("resize",syncHighlightScroll);
 
 const SAMPLE_COMMANDS = [
 "say sample!"

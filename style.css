@@ -108,13 +108,22 @@
   .editor{position:relative;background:var(--inset);border:2px solid var(--line);border-radius:2px;
     box-shadow:inset 0 2px 4px rgba(0,0,0,.55)}
   .editor:focus-within{border-color:var(--green-hi)}
-  .editor .hl{position:absolute;inset:0;margin:0;padding:8px 10px;overflow:hidden;pointer-events:none;
-    font-family:var(--mono);font-size:13px;line-height:1.7;white-space:pre-wrap;
-    word-break:break-all;overflow-wrap:anywhere;color:var(--text)}
+  /* ハイライト(pre)と入力(textarea)は文字計量を完全に一致させる。
+     どちらかだけ太字/斜体・字間・タブ幅が違うと折り返し位置がずれ、
+     選択範囲とカーソルが表示文字から浮く。 */
+  .editor .hl,#cmdInput{margin:0;padding:8px 10px;
+    font-family:var(--mono);font-size:13px;font-weight:400;font-style:normal;
+    line-height:1.7;letter-spacing:0;tab-size:4;
+    font-kerning:none;font-variant-ligatures:none;
+    white-space:pre-wrap;word-break:break-all;overflow-wrap:anywhere}
+  .editor .hl{position:absolute;inset:0;overflow:hidden;pointer-events:none;color:var(--text)}
   .editor .hl code{font:inherit;display:block;white-space:inherit;word-break:inherit;overflow-wrap:inherit}
+  /* エディタ内だけ太字/斜体を殺す(結果表示・凡例では維持)。
+     textarea側は全文字が通常ウェイトで配置されるため。 */
+  .editor .hl span{font-weight:inherit;font-style:inherit}
   #cmdInput{position:relative;z-index:2;display:block;background:transparent;border:none;box-shadow:none;
-    color:transparent;caret-color:#fff;white-space:pre-wrap;word-break:break-all;overflow-wrap:anywhere}
-  #cmdInput::selection{background:rgba(90,168,67,.45);color:transparent}
+    color:transparent;caret-color:#fff;overflow-x:hidden;overflow-y:auto}
+  #cmdInput::selection{background:rgba(90,168,67,.35);color:transparent}
   .legend{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:9px;font-size:11.5px;color:var(--dim)}
   .legend span{font-family:var(--mono)}
   .tk-cmd{color:#57c93e;font-weight:800}
