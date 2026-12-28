@@ -298,7 +298,7 @@
     h1{font-size:22px}
   }
 
-  /* 2次元配列（行列） */
+  /* 簡易 2次元配列（行列） */
   .matrix-wrap{overflow-x:auto;margin-top:6px}
   table.matrix{border-collapse:collapse}
   table.matrix th,table.matrix td{padding:2px}
@@ -308,5 +308,4 @@
   .node input.matrix-cell{min-width:104px;font-family:var(--mono)}
   .icon-btn.matrix-del{width:18px;height:18px;min-height:18px;font-size:10px}
 
-  .mg-idx{font-size:11px;color:var(--dim);font-weight:800;text-align:center;min-width:28px}
-  input.mg-cell{min-width:104px;font-family:var(--mono)}
+  .matrix-idx{font-size:11px;color:var(--dim);font-weight:800;text-align:center;min-width:28px}
