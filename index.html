@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+1p:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261228-compact-nodes">
+<link rel="stylesheet" href="style.css?v=20261228-compact-all">
 </head>
 <body>
 <div class="app">
@@ -40,8 +40,7 @@
   <main>
     <!-- ================= 構文チェック ================= -->
     <section class="mode on" id="mode-check">
-      <h1>構文チェック</h1>
-      <p class="lede">コマンド列を貼ると1行ずつ検査します。括弧・セレクタ引数・rawtext JSON・executeの並び・§コードまで見ます。# から始まる行はコメント扱い。下のテンプレート集から定番システムをそのまま挿入できます。</p>
+      <h1>構文チェック <span class="help-wrap"><button type="button" class="help-btn" aria-label="構文チェックの説明" aria-expanded="false">?</button><span class="help-pop" hidden>コマンド列を貼ると1行ずつ検査します。括弧・セレクタ引数・rawtext JSON・executeの並び・§コードまで見ます。# から始まる行はコメント扱い。下のテンプレート集から定番システムをそのまま挿入できます。</span></span></h1>
       <div class="check-grid">
         <div class="panel">
           <h2>コマンド列<span class="sp"></span>
@@ -66,11 +65,11 @@
           <div id="results"></div>
         </div>
       </div>
-      <div class="panel" id="tplPanel" style="margin-top:16px">
-        <h2>テンプレート集<span class="sp"></span>
+      <div class="panel" id="tplPanel" style="margin-top:10px">
+        <h2>テンプレート集 <span class="help-wrap"><button type="button" class="help-btn" aria-label="テンプレート集の説明" aria-expanded="false">?</button><span class="help-pop" hidden>出典は各テンプレートのリンク先（Bedrock Wiki）です。挿入した列はそのまま構文チェックに掛かるので、例のコマンド部分を自分のものに差し替えてください。順序が意味を持つシステムが多いので、行の並びは変えないのが安全です。</span></span><span class="sp"></span>
           <span class="chip" id="tplCount"></span>
         </h2>
-        <div class="row" style="margin-bottom:14px">
+        <div class="row" style="margin-bottom:8px">
           <div class="grow" style="min-width:200px">
             <label class="f" for="tplSearch">検索</label>
             <input type="text" id="tplSearch" placeholder="join / sphere / スニーク / logic …">
@@ -80,14 +79,12 @@
           <div class="tpl-list" id="tplList" role="listbox" aria-label="テンプレート一覧"></div>
           <div class="tpl-detail" id="tplDetail"></div>
         </div>
-        <div class="hint" style="margin-top:12px">出典は各テンプレートのリンク先（Bedrock Wiki）です。挿入した列はそのまま構文チェックに掛かるので、例のコマンド部分を自分のものに差し替えてください。順序が意味を持つシステムが多いので、行の並びは変えないのが安全です。</div>
       </div>
     </section>
 
     <!-- ================= セレクタ ================= -->
     <section class="mode" id="mode-selector">
-      <h1>セレクタビルダー</h1>
-      <p class="lede">条件を組み立てるとセレクタ文字列になります。空欄の項目は出力されません。</p>
+      <h1>セレクタビルダー <span class="help-wrap"><button type="button" class="help-btn" aria-label="セレクタビルダーの説明" aria-expanded="false">?</button><span class="help-pop" hidden>条件を組み立てるとセレクタ文字列になります。空欄の項目は出力されません。</span></span></h1>
       <div class="sel-grid">
         <div>
           <div class="panel">
@@ -95,31 +92,31 @@
             <div class="base-pick" id="basePick"></div>
           </div>
           <div class="panel">
-            <h2>基本条件</h2>
+            <h2>基本条件 <span class="help-wrap"><button type="button" class="help-btn" aria-label="基本条件の説明" aria-expanded="false">?</button><span class="help-pop" hidden>type=エンティティ種別 / m=ゲームモード / c=上限数（負で遠い順） / r=半径・以下 / rm=半径・以上 / l=レベル以下 / lm=レベル以上 / rx・rxm=縦回転 / ry・rym=横回転</span></span></h2>
             <div class="fields">
-              <div><label class="f" for="selType">type（エンティティ種別）</label><input type="text" id="selType" placeholder="zombie / player"></div>
+              <div><label class="f" for="selType">type</label><input type="text" id="selType" placeholder="zombie / player"></div>
               <div><label class="f" for="selName">name</label><input type="text" id="selName" placeholder="プレイヤー名"></div>
               <div><label class="f" for="selFamily">family</label><input type="text" id="selFamily" placeholder="monster / undead"></div>
-              <div><label class="f" for="selM">m（ゲームモード）</label>
+              <div><label class="f" for="selM">m</label>
                 <select id="selM" style="width:100%">
                   <option value="">指定なし</option><option value="s">s サバイバル</option>
                   <option value="c">c クリエイティブ</option><option value="a">a アドベンチャー</option>
                   <option value="sp">sp スペクテイター</option>
                   <option value="!s">!s サバイバル以外</option><option value="!c">!c クリエイティブ以外</option>
                 </select></div>
-              <div><label class="f" for="selC">c（上限数・負で遠い順）</label><input type="number" id="selC" placeholder="1"></div>
-              <div><label class="f" for="selR">r（半径・以下）</label><input type="number" id="selR" step="any" placeholder="10"></div>
-              <div><label class="f" for="selRm">rm（半径・以上）</label><input type="number" id="selRm" step="any" placeholder="3"></div>
-              <div><label class="f" for="selL">l（レベル以下）</label><input type="number" id="selL" placeholder="30"></div>
-              <div><label class="f" for="selLm">lm（レベル以上）</label><input type="number" id="selLm" placeholder="10"></div>
-              <div><label class="f" for="selRx">rx / rxm（縦回転）</label>
+              <div><label class="f" for="selC">c</label><input type="number" id="selC" placeholder="1"></div>
+              <div><label class="f" for="selR">r</label><input type="number" id="selR" step="any" placeholder="10"></div>
+              <div><label class="f" for="selRm">rm</label><input type="number" id="selRm" step="any" placeholder="3"></div>
+              <div><label class="f" for="selL">l</label><input type="number" id="selL" placeholder="30"></div>
+              <div><label class="f" for="selLm">lm</label><input type="number" id="selLm" placeholder="10"></div>
+              <div><label class="f" for="selRx">rx / rxm</label>
                 <div class="row" style="gap:6px"><input type="number" id="selRx" class="grow" placeholder="rx"><input type="number" id="selRxm" class="grow" placeholder="rxm"></div></div>
-              <div><label class="f" for="selRy">ry / rym（横回転）</label>
+              <div><label class="f" for="selRy">ry / rym</label>
                 <div class="row" style="gap:6px"><input type="number" id="selRy" class="grow" placeholder="ry"><input type="number" id="selRym" class="grow" placeholder="rym"></div></div>
             </div>
           </div>
           <div class="panel">
-            <h2>座標・範囲</h2>
+            <h2>座標・範囲 <span class="help-wrap"><button type="button" class="help-btn" aria-label="座標・範囲の説明" aria-expanded="false">?</button><span class="help-pop" hidden>dx/dy/dz は x/y/z からの直方体範囲。スニーク検知の dx=0,y=~1.5 みたいな使い方もそのまま組めます。</span></span></h2>
             <div class="fields">
               <div><label class="f" for="selX">x</label><input type="text" id="selX" placeholder="~ / 100"></div>
               <div><label class="f" for="selY">y</label><input type="text" id="selY" placeholder="~1.5"></div>
@@ -128,21 +125,18 @@
               <div><label class="f" for="selDy">dy</label><input type="number" id="selDy" step="any" placeholder="0"></div>
               <div><label class="f" for="selDz">dz</label><input type="number" id="selDz" step="any" placeholder="0"></div>
             </div>
-            <div class="hint">dx/dy/dz は x/y/z からの直方体範囲。スニーク検知の <span style="font-family:var(--mono)">dx=0,y=~1.5</span> みたいな使い方もそのまま組めます。</div>
           </div>
           <div class="panel">
             <h2>tag<span class="sp"></span><button class="btn green small" id="addTagBtn">+ tag追加</button></h2>
             <div id="tagRows"></div>
           </div>
           <div class="panel">
-            <h2>scores<span class="sp"></span><button class="btn green small" id="addScoreBtn">+ scores追加</button></h2>
+            <h2>scores <span class="help-wrap"><button type="button" class="help-btn" aria-label="scoresの説明" aria-expanded="false">?</button><span class="help-pop" hidden>範囲は 1.. / ..0 / 2..5 / 数字そのまま（完全一致）。</span></span><span class="sp"></span><button class="btn green small" id="addScoreBtn">+ scores追加</button></h2>
             <div id="scoreRows"></div>
-            <div class="hint">範囲は <span style="font-family:var(--mono)">1..</span> / <span style="font-family:var(--mono)">..0</span> / <span style="font-family:var(--mono)">2..5</span> / 数字そのまま（完全一致）。</div>
           </div>
           <div class="panel">
-            <h2>hasitem<span class="sp"></span><button class="btn green small" id="addItemBtn">+ hasitem追加</button></h2>
+            <h2>hasitem <span class="help-wrap"><button type="button" class="help-btn" aria-label="hasitemの説明" aria-expanded="false">?</button><span class="help-pop" hidden>quantity=0 は「そのスロットが空」の判定に使えます。</span></span><span class="sp"></span><button class="btn green small" id="addItemBtn">+ hasitem追加</button></h2>
             <div id="itemRows"></div>
-            <div class="hint">quantity=0 は「そのスロットが空」の判定に使えます。</div>
           </div>
         </div>
         <div class="sticky">
@@ -218,8 +212,7 @@
 
     <!-- ================= execute ================= -->
     <section class="mode" id="mode-execute">
-      <h1>executeビルダー</h1>
-      <p class="lede">サブコマンドをブロックで並べて <span style="font-family:var(--mono)">execute ... run ...</span> を組み立てます。セレクタ欄にはセレクタビルダーの現在の内容をそのまま入れられます。</p>
+      <h1>executeビルダー <span class="help-wrap"><button type="button" class="help-btn" aria-label="executeビルダーの説明" aria-expanded="false">?</button><span class="help-pop" hidden>サブコマンドをブロックで並べて execute ... run ... を組み立てます。セレクタ欄にはセレクタビルダーの現在の内容をそのまま入れられます。</span></span></h1>
       <div class="exec-grid">
         <div>
           <div class="panel">
@@ -232,8 +225,8 @@
             <div class="exec-addbar" id="execAddPos"></div>
           </div>
           <div class="panel">
-            <h2>run の後ろ</h2>
-            <label class="f" for="execRun">実行するコマンド（先頭の / は不要）</label>
+            <h2>run の後ろ <span class="help-wrap"><button type="button" class="help-btn" aria-label="run の後ろの説明" aria-expanded="false">?</button><span class="help-pop" hidden>実行するコマンド。先頭の / は不要です。</span></span></h2>
+            <label class="f" for="execRun">実行するコマンド</label>
             <input type="text" id="execRun" list="runPresets" spellcheck="false"
               placeholder="tag @s add sneaking" style="font-family:var(--mono)">
             <datalist id="runPresets">
@@ -254,8 +247,7 @@
             </div>
           </div>
           <details class="panel">
-            <summary>既存のexecuteを読み込む</summary>
-            <p class="hint" style="margin:10px 0">executeコマンドを貼るとブロックに分解します。</p>
+            <summary>既存のexecuteを読み込む <span class="help-wrap"><button type="button" class="help-btn" aria-label="execute読み込みの説明" aria-expanded="false">?</button><span class="help-pop" hidden>executeコマンドを貼るとブロックに分解します。</span></span></summary>
             <textarea id="execImportText" rows="3" spellcheck="false"
               placeholder="execute as @a[tag=skill] if score @s ct matches 0 run tag @s add fire"></textarea>
             <div class="row" style="margin-top:10px">
@@ -1354,15 +1346,14 @@ function renderTplList(){
 function renderTplDetail(){
   const t=tplCurrent, vals=tplVals(t);
   const box=$("tplDetail"); box.innerHTML="";
-  const h=document.createElement("h3"); h.textContent=t.title+" — "+t.sub; box.appendChild(h);
-  const d=document.createElement("p"); d.className="desc"; d.textContent=applyDefaultNamespace(t.desc);
+  const h=document.createElement("h3"); h.textContent=t.title+" — "+t.sub;
+  h.appendChild(helpBtn(applyDefaultNamespace(t.desc)+(t.note?"\n\n注意: "+applyDefaultNamespace(t.note):"")));
   if(t.source){
-    d.appendChild(document.createTextNode(" "));
     const a=document.createElement("a");
-    a.href=t.source; a.target="_blank"; a.rel="noopener"; a.textContent="出典: Bedrock Wiki";
-    d.appendChild(a);
+    a.href=t.source; a.target="_blank"; a.rel="noopener"; a.textContent="出典";
+    a.className="tpl-source"; h.appendChild(a);
   }
-  box.appendChild(d);
+  box.appendChild(h);
   if(t.fields&&t.fields.length){
     const grid=document.createElement("div"); grid.className="tpl-fields";
     t.fields.forEach(f=>{
@@ -1388,13 +1379,9 @@ function renderTplDetail(){
     });
     box.appendChild(grid);
   }
-  if(t.note){
-    const n=document.createElement("div"); n.className="tpl-note"; n.textContent=applyDefaultNamespace(t.note);
-    box.appendChild(n);
-  }
   const pre=document.createElement("pre"); pre.className="out tpl-code"; pre.id="tplCode";
   if(t.code)box.appendChild(pre);
-  const row=document.createElement("div"); row.className="row"; row.style.marginTop="12px";
+  const row=document.createElement("div"); row.className="row"; row.style.marginTop="8px";
   const mkBtn=(label,cls,fn)=>{
     const b=document.createElement("button"); b.className="btn small "+cls; b.textContent=label;
     b.addEventListener("click",fn); row.appendChild(b); return b;
@@ -1460,7 +1447,7 @@ BASES.forEach(([v,label])=>{
 function dynRow(container, innerHTML){
   const row=document.createElement("div");
   row.className="dyn-row";
-  row.innerHTML=innerHTML+'<button class="btn danger small" type="button">削除</button>';
+  row.innerHTML=innerHTML+'<button class="icon-btn danger" type="button" title="削除" aria-label="削除">✕</button>';
   row.querySelector(".danger").addEventListener("click",()=>{row.remove();updateSelector();});
   row.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",updateSelector));
   container.appendChild(row);
@@ -2325,8 +2312,9 @@ function execBlockUI(block){
   const meta=EXEC_TYPES[block.type];
   const el=document.createElement("div"); el.className="node";
   const head=document.createElement("div"); head.className="nhead";
-  head.innerHTML='<span class="ntag" style="background:'+meta.color+'">'+meta.label+'</span>'+
-    '<span class="bdesc" style="font-size:12px;color:var(--dim)">'+esc(meta.desc)+'</span><span class="sp"></span>';
+  head.innerHTML='<span class="ntag" style="background:'+meta.color+'">'+meta.label+'</span>';
+  if(meta.desc)head.appendChild(helpBtn(meta.desc));
+  const sp=document.createElement("span"); sp.className="sp"; head.appendChild(sp);
   const idx=()=>execBlocks.findIndex(b=>b.id===block.id);
   const mkBtn=(label,title,fn)=>{
     const b=document.createElement("button");
@@ -2340,7 +2328,7 @@ function execBlockUI(block){
     execBlocks.splice(idx()+1,0,copy); renderExec();
   });
   const del=document.createElement("button");
-  del.className="btn danger small"; del.textContent="削除";
+  del.className="icon-btn danger"; del.textContent="✕"; del.title="削除"; del.setAttribute("aria-label","削除");
   del.addEventListener("click",()=>{execBlocks.splice(idx(),1);renderExec();});
   head.appendChild(del);
   el.appendChild(head);
