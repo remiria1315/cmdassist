@@ -758,6 +758,38 @@ function checkExecute(words, msgs){
   if(!sawRun&&words.length>1)
     msgs.push({lv:"err",t:"execute に <code>run</code> がありません（旧構文は現行バージョンでは使えません）"});
 }
+
+function checkReplaceitem(words, msgs){
+  /* replaceitem entity|block <target> <slot> <slotId> <item> ... 
+     slot.hotbar.0 のように番号をドットで繋ぐ書き方は無効で、
+     slot.hotbar 0 と空白で分けて slotId に書く（実機エラーで確認）。 */
+  const i=words.indexOf("replaceitem");
+  if(i<0)return;
+  const kind=words[i+1];
+  if(kind&&!["entity","block"].includes(kind)){
+    msgs.push({lv:"err",t:"replaceitem の後ろは entity / block です: <code>"+esc(kind)+"</code>"});return;
+  }
+  /* entity: 対象1語 / block: 座標3語 の後ろが slot */
+  const slotIdx=i+(kind==="block"?5:3);
+  const slot=words[slotIdx], slotId=words[slotIdx+1];
+  if(slot===undefined)return;
+  const dotted=slot.match(/^slot\.(hotbar|inventory|enderchest|chest)\.(\d+)$/);
+  if(dotted){
+    msgs.push({lv:"err",t:"<code>"+esc(slot)+"</code> は無効です。番号はドットで繋がず <code>slot."+dotted[1]+" "+dotted[2]+"</code> と空白で分けてください（その場合、後ろの slotId の <code>0</code> は不要です）"});
+    return;
+  }
+  if(!SLOT_LOCATIONS.includes(slot)){
+    if(slot.startsWith("slot."))
+      msgs.push({lv:"err",t:"replaceitem のスロット <code>"+esc(slot)+"</code> は既知のスロット名ではありません（"+SLOT_LOCATIONS.join(" / ")+"）"});
+    return;
+  }
+  if(slotId===undefined||!/^\d+$/.test(slotId)){
+    msgs.push({lv:"err",t:"replaceitem の <code>"+esc(slot)+"</code> の後ろには slotId（0以上の整数）が必要です: <code>"+esc(slotId||"（なし）")+"</code>"});
+    return;
+  }
+  if(slot==="slot.hotbar"&&+slotId>8)
+    msgs.push({lv:"err",t:"<code>slot.hotbar "+esc(slotId)+"</code> は範囲外です（ホットバーは 0〜8）"});
+}
 function checkLine(raw){
   const msgs=[];
   const line=raw.trim();
@@ -813,6 +845,7 @@ function checkLine(raw){
   if(cmd==="titleraw"&&words[2]&&!["title","subtitle","actionbar"].includes(words[2]))
     msgs.push({lv:"err",t:"titleraw の表示位置 <code>"+esc(words[2])+"</code> は title / subtitle / actionbar のいずれかです"});
   if(cmd==="execute")checkExecute(words,msgs);
+  checkReplaceitem(words,msgs);
   if(cmd==="scoreboard"){
     if(words[1]==="players"&&["set","add","remove"].includes(words[2])){
       const last=words[words.length-1];
