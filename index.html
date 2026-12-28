@@ -27,6 +27,11 @@
     <button class="nav-btn" data-mode="execute">
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3h5v5H3zM10 10h5v5h-5z" fill="#c792ea"/><path d="M8 5.5h4.5V10" fill="none" stroke="#57c93e" stroke-width="2"/></svg>
       executeビルダー</button>
+    <div class="ns-setting">
+      <label class="f" for="defaultNamespace">デフォルト名前空間</label>
+      <input type="text" id="defaultNamespace" value="wiki" placeholder="空欄で名前空間なし" spellcheck="false" style="font-family:var(--mono)">
+      <div class="hint" id="nsExample"></div>
+    </div>
     <div class="foot">rawtextの分岐・三項演算は<br><a href="https://github.com/remiria1315/rawtext-builder" target="_blank" rel="noopener">remiria1315/rawtext-builder</a> 方式
       <span class="unofficial">非公式のファンツールです。Mojang / Microsoft の公式サイトではありません。</span>
     </div>
@@ -286,6 +291,35 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* ---------- デフォルト名前空間（wiki:joined の wiki 部分。空欄=名前空間なし） ---------- */
+let defaultNamespace = "wiki";
+try{
+  const saved = localStorage.getItem("cmdassist.defaultNamespace");
+  if(saved !== null) defaultNamespace = saved;
+}catch(e){}
+function normalizeNamespace(v){
+  return String(v||"").trim().replace(/:+$/,"").replace(/\s+/g,"");
+}
+defaultNamespace = normalizeNamespace(defaultNamespace);
+function nsName(name){ return defaultNamespace ? defaultNamespace+":"+name : name; }
+function applyDefaultNamespace(text){
+  const t = String(text);
+  if(defaultNamespace === "wiki") return t;
+  return t.replace(/\bwiki:/g, defaultNamespace ? defaultNamespace+":" : "")
+          .replace(/\bwiki\//g, defaultNamespace ? defaultNamespace+"/" : "");
+}
+function updateNsExample(){
+  $("defaultNamespace").value = defaultNamespace;
+  $("nsExample").textContent = "例: wiki:joined → " + nsName("joined") + "（テンプレート集・branch 9+ の初期objectiveに効きます）";
+}
+$("defaultNamespace").addEventListener("input", e=>{
+  defaultNamespace = normalizeNamespace(e.target.value);
+  try{ localStorage.setItem("cmdassist.defaultNamespace", defaultNamespace); }catch(err){}
+  $("nsExample").textContent = "例: wiki:joined → " + nsName("joined") + "（テンプレート集・branch 9+ の初期objectiveに効きます）";
+  if(typeof renderTplDetail === "function" && typeof tplCurrent !== "undefined") renderTplDetail();
+  if(typeof renderTree === "function" && typeof rootNodes !== "undefined") renderTree();
+});
+updateNsExample();
 let toastTimer = 0;
 function toast(msg){
   const t = $("toast"); t.textContent = msg; t.classList.add("show");
@@ -1279,7 +1313,7 @@ function tplVals(t){
 }
 function tplCode(t){
   if(!t.code)return "";
-  return typeof t.code==="function"?t.code(tplVals(t)):t.code;
+  return applyDefaultNamespace(typeof t.code==="function"?t.code(tplVals(t)):t.code);
 }
 function renderTplList(){
   const q=$("tplSearch").value.trim().toLowerCase();
@@ -1312,7 +1346,7 @@ function renderTplDetail(){
   const t=tplCurrent, vals=tplVals(t);
   const box=$("tplDetail"); box.innerHTML="";
   const h=document.createElement("h3"); h.textContent=t.title+" — "+t.sub; box.appendChild(h);
-  const d=document.createElement("p"); d.className="desc"; d.textContent=t.desc;
+  const d=document.createElement("p"); d.className="desc"; d.textContent=applyDefaultNamespace(t.desc);
   if(t.source){
     d.appendChild(document.createTextNode(" "));
     const a=document.createElement("a");
@@ -1324,7 +1358,7 @@ function renderTplDetail(){
     const grid=document.createElement("div"); grid.className="tpl-fields";
     t.fields.forEach(f=>{
       const wrap=document.createElement("div");
-      const lab=document.createElement("label"); lab.className="f"; lab.textContent=f.label;
+      const lab=document.createElement("label"); lab.className="f"; lab.textContent=applyDefaultNamespace(f.label);
       wrap.appendChild(lab);
       let input;
       if(f.options){
@@ -1336,7 +1370,7 @@ function renderTplDetail(){
         });
         input.addEventListener("change",()=>{vals[f.k]=input.value;updateTplCode();});
       }else{
-        input=document.createElement("input"); input.type="text"; input.value=vals[f.k];
+        input=document.createElement("input"); input.type="text"; input.value=applyDefaultNamespace(vals[f.k]);
         input.style.fontFamily="var(--mono)"; input.spellcheck=false;
         input.addEventListener("input",()=>{vals[f.k]=input.value;updateTplCode();});
       }
@@ -1346,7 +1380,7 @@ function renderTplDetail(){
     box.appendChild(grid);
   }
   if(t.note){
-    const n=document.createElement("div"); n.className="tpl-note"; n.textContent=t.note;
+    const n=document.createElement("div"); n.className="tpl-note"; n.textContent=applyDefaultNamespace(t.note);
     box.appendChild(n);
   }
   const pre=document.createElement("pre"); pre.className="out tpl-code"; pre.id="tplCode";
@@ -1525,7 +1559,7 @@ function newNode(type){
   if(type==="group")n.children=[];
   if(type==="ternary"){n.name="*";n.objective="";n.b=[];n.c=[];}
   if(type==="branch"){n.name="*";n.objective="";n.branches=[[],[]];}
-  if(type==="bigbranch"){n.name="*";n.objective="wiki:var";n.branches=Array.from({length:10},()=>[]);}
+  if(type==="bigbranch"){n.name="*";n.objective=nsName("var");n.branches=Array.from({length:10},()=>[]);}
   return n;
 }
 let rootNodes=[];
@@ -1662,7 +1696,7 @@ function nodeUI(node,parentArray){
     const r=document.createElement("div"); r.className="row";
     r.appendChild(fieldRow("name",node.name,v=>node.name=v,"*"));
     r.appendChild(fieldRow(isBig?"objective（元のスコア）":"objective",node.objective,
-      v=>node.objective=v,isBig?"wiki:var":"skill",
+      v=>node.objective=v,isBig?nsName("var"):"skill",
       isBig?()=>{updateDerived();updateRawtext();}:undefined));
     body.appendChild(r);
     if(isBig){
@@ -1731,7 +1765,7 @@ wireAddBar($("rootAdd"),()=>rootNodes);
 
 /* ---------- branch 9+（Dynamic Displays方式: 棚×要素の入れ子） ---------- */
 function bigBranchObjectives(node){
-  const varObj=(node.objective||"").trim()||"wiki:var";
+  const varObj=(node.objective||"").trim()||nsName("var");
   const base=varObj.endsWith(":var")?varObj.slice(0,-4):varObj;
   return{var:varObj,array:base+":array",element:base+":element",
     const:base+":const",delta:base+":delta_var",q:base+":q.var_changed"};
