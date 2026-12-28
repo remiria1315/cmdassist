@@ -389,7 +389,7 @@ const COMMANDS = {
 delete COMMANDS.damage2;
 const MAX_BRANCHES = 9; /* branch(%%%%s)は9個までしか処理できない */
 const MAX_BIG_BRANCHES = 81; /* branch 9+ は棚9×要素9の入れ子で最大81個 */
-const SELECTOR_BASES = ["a","e","p","s","r","initiator"];
+const SELECTOR_BASES = ["a","e","p","n","s","r","initiator"];
 const SELECTOR_KEYS = ["x","y","z","dx","dy","dz","r","rm","c","m","l","lm","rx","rxm","ry","rym",
   "type","name","tag","scores","hasitem","family","has_property","haspermission","has_permission"];
 const REPEATABLE_KEYS = ["tag","scores","hasitem","family"];
@@ -475,7 +475,7 @@ function checkSelector(sel, msgs){
   if(!m){ msgs.push({lv:"err",t:"セレクタの形が不正です: <code>"+esc(sel)+"</code>"}); return; }
   const base=m[1];
   if(!SELECTOR_BASES.includes(base)){
-    msgs.push({lv:"err",t:"未知のセレクタ <code>@"+esc(base)+"</code>（使えるのは @a @e @p @s @r @initiator）"});
+    msgs.push({lv:"err",t:"未知のセレクタ <code>@"+esc(base)+"</code>（使えるのは @a @e @p @n @s @r @initiator）"});
     return;
   }
   if(m[3]===undefined)return;
@@ -1475,7 +1475,7 @@ renderTplDetail();
 /* ================================================================
    セレクタビルダー
 ================================================================ */
-const BASES=[["@a","全プレイヤー"],["@e","全エンティティ"],["@p","最寄り"],["@s","自分"],["@r","ランダム"],["@initiator","NPC起動者"]];
+const BASES=[["@a","全プレイヤー"],["@e","全エンティティ"],["@p","最寄りプレイヤー"],["@n","最寄りエンティティ"],["@s","自分"],["@r","ランダム"],["@initiator","NPC起動者"]];
 let selBase="@a";
 const basePick=$("basePick");
 BASES.forEach(([v,label])=>{
