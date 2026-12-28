@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+1p:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261228-rawtext-newline">
+<link rel="stylesheet" href="style.css?v=20261228-rawtext-escapes">
 </head>
 <body>
 <div class="app">
@@ -1668,7 +1668,7 @@ function nodeUI(node,parentArray){
   const body=document.createElement("div");
   if(node.type==="text"){
     const r=document.createElement("div"); r.className="row";
-    r.appendChild(fieldRow("テキスト（§コード可・Enterで改行、\\nでも改行）",node.text,v=>node.text=v,"§aこんにちは\n2行目",undefined,true));
+    r.appendChild(fieldRow("テキスト（§コード・エスケープ可: \\n \\t \\r \\\\ \\\" \\uE100 \\x41）",node.text,v=>node.text=v,"§aこんにちは\\n2行目 \\ue100",undefined,true));
     body.appendChild(r);
   }else if(node.type==="score"){
     const r=document.createElement("div"); r.className="row";
@@ -1817,10 +1817,39 @@ function bigBranchSystem(node){
   return{setup,system};
 }
 /* ---------- 生成 ---------- */
-/* textノードの \n / \t は改行・タブとして扱う（\\n と書けば文字の \n）。
-   Enterで入れた本物の改行はそのまま。JSON.stringifyが \n にエスケープする。 */
+/* text等のエスケープシーケンスを実文字に変換する。
+   対応: \n \r \t \b \f \v \0 \a \e \\ \" \' \/ \`  \xXX  \uXXXX  \u{XXXXXX}  \UXXXXXXXX  \ooo(8進)
+   例: \ue100 は私用領域グリフ、\x41 は "A"。\\n と書けば文字の \n。
+   不正・未知のエスケープ（\u12 や \d 等）はそのまま残す。
+   Enterで入れた本物の改行もそのまま。生成時はJSON.stringifyが \n 等に再エスケープする。 */
+const NODE_ESCAPES={n:"\n",r:"\r",t:"\t",b:"\b",f:"\f",v:"\v",a:"\x07",e:"\x1b",
+  "\\":"\\",'"':'"',"'":"'","/":"/","`":"`"};
 function unescapeNodeText(s){
-  return String(s||"").replace(/\\(.)/g,(m,c)=>c==="n"?"\n":c==="t"?"\t":c==="\\"?"\\":m);
+  return String(s||"").replace(
+    /\\(?:u\{([0-9a-fA-F]{1,6})\}|u([0-9a-fA-F]{4})|U([0-9a-fA-F]{8})|x([0-9a-fA-F]{2})|([0-7]{1,3})|(.))/gs,
+    (m,braceU,u4,U8,x2,oct,c)=>{
+      if(braceU!==undefined||U8!==undefined){
+        const cp=parseInt(braceU??U8,16);
+        return cp<=0x10FFFF?String.fromCodePoint(cp):m;
+      }
+      if(u4!==undefined)return String.fromCharCode(parseInt(u4,16));
+      if(x2!==undefined)return String.fromCharCode(parseInt(x2,16));
+      if(oct!==undefined)return String.fromCharCode(parseInt(oct,8)&0xFF);
+      return c in NODE_ESCAPES?NODE_ESCAPES[c]:m;
+    });
+}
+/* JSON読み込み時: 実文字をエスケープ表記に戻して編集しやすくする。
+   バックスラッシュ自体・制御文字・私用領域グリフ（\ue100等）を表記化し、
+   生成時に unescapeNodeText で元の文字に戻る（往復で壊れない）。 */
+function escapeNodeText(s){
+  return String(s??"").replace(/\\/g,"\\\\")
+    .replace(/\n/g,"\\n").replace(/\r/g,"\\r").replace(/\t/g,"\\t")
+    .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g,
+      c=>"\\u"+c.charCodeAt(0).toString(16).padStart(4,"0"))
+    .replace(/[\uE000-\uF8FF]/g,
+      c=>"\\u"+c.charCodeAt(0).toString(16).padStart(4,"0"))
+    .replace(/[\u{F0000}-\u{FFFFD}\u{100000}-\u{10FFFD}]/gu,
+      c=>"\\u{"+c.codePointAt(0).toString(16)+"}");
 }
 function groupOrSingle(nodes){
   const arr=nodes.map(genNode).filter(x=>x!==null);
@@ -1834,8 +1863,8 @@ function genNode(node){
     case "score": return{score:{name:node.name||"*",objective:node.objective||""}};
     case "selector": return{selector:node.selector||"@a"};
     case "translate": {
-      const o={translate:node.key||""};
-      const w=(node.withStr||"").split(",").map(s=>s.trim()).filter(s=>s!=="");
+      const o={translate:unescapeNodeText(node.key||"")};
+      const w=(node.withStr||"").split(",").map(s=>unescapeNodeText(s.trim())).filter(s=>s!=="");
       if(w.length)o.with=w;
       return o;
     }
@@ -1888,9 +1917,9 @@ function evalNode(node){
     case "score": return String(simScores[node.objective]??0);
     case "selector": return node.selector||"@a";
     case "translate": {
-      const args=(node.withStr||"").split(",").map(s=>s.trim()).filter(s=>s!=="");
+      const args=(node.withStr||"").split(",").map(s=>unescapeNodeText(s.trim())).filter(s=>s!=="");
       let i=0;
-      return (node.key||"").replace(/%s/g,()=>args[i++]??"%s");
+      return unescapeNodeText(node.key||"").replace(/%s/g,()=>args[i++]??"%s");
     }
     case "group": return evalNodes(node.children);
     case "ternary": {
@@ -2028,7 +2057,7 @@ function nodeFromJson(json){
   if(Array.isArray(json.rawtext)){
     const n=newNode("group");n.children=nodesFromRawtextArray(json.rawtext);return n;
   }
-  if("text" in json){const n=newNode("text");n.text=String(json.text);return n;}
+  if("text" in json){const n=newNode("text");n.text=escapeNodeText(String(json.text));return n;}
   if("score" in json){const n=newNode("score");n.name=json.score.name||"*";n.objective=json.score.objective||"";return n;}
   if("selector" in json){const n=newNode("selector");n.selector=String(json.selector);return n;}
   if("translate" in json){
@@ -2059,10 +2088,10 @@ function nodeFromJson(json){
     if(/^%s+$/.test(key)&&json.with&&Array.isArray(json.with.rawtext)){
       const n=newNode("group");n.children=nodesFromRawtextArray(json.with.rawtext);return n;
     }
-    const n=newNode("translate");n.key=key;
-    if(Array.isArray(json.with))n.withStr=json.with.join(", ");
+    const n=newNode("translate");n.key=escapeNodeText(key);
+    if(Array.isArray(json.with))n.withStr=json.with.map(x=>escapeNodeText(String(x))).join(", ");
     else if(json.with&&Array.isArray(json.with.rawtext))
-      n.withStr=json.with.rawtext.map(x=>x.text??"").join(", ");
+      n.withStr=json.with.rawtext.map(x=>escapeNodeText(String(x.text??""))).join(", ");
     return n;
   }
   return null;
