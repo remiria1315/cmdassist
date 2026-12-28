@@ -20,7 +20,7 @@
   button,input,select,textarea{font:inherit;color:inherit}
   button{cursor:pointer}
   button,[role="button"],select,summary{min-height:2.25rem}
-  .app{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:100dvh;max-width:1460px;margin:0 auto}
+  .app{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:100dvh;width:100%;max-width:none;margin:0}
 
   /* ---------- OreUI sidebar ---------- */
   .side{background:var(--bg2);border-right:2px solid var(--line-dark);padding:18px 12px;display:flex;flex-direction:column;gap:6px}
@@ -100,7 +100,7 @@
   .dot.ok{background:#57c93e}.dot.err{background:var(--red)}.dot.warn{background:var(--amber)}.dot.info{background:var(--blue)}
 
   /* ---------- checker ---------- */
-  .check-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}
+  .check-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
   .exec-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
   #cmdInput{height:clamp(520px,64dvh,780px);min-height:520px}
 
@@ -116,10 +116,10 @@
     font-family:var(--mono);font-size:14px;font-weight:400;font-style:normal;
     line-height:1.65;letter-spacing:0;tab-size:4;
     font-kerning:none;font-variant-ligatures:none;
-    white-space:pre;word-break:normal;overflow-wrap:normal}
+    white-space:pre !important;word-break:normal !important;overflow-wrap:normal !important}
   .editor .hl{position:absolute;inset:0;overflow:hidden;pointer-events:none;color:var(--text)}
   .editor .hl code{font:inherit;display:block;width:max-content;min-width:100%;
-    white-space:inherit;word-break:inherit;overflow-wrap:inherit}
+    white-space:pre !important;word-break:normal !important;overflow-wrap:normal !important}
   /* エディタ内だけ太字/斜体を殺す(結果表示・凡例では維持)。
      textarea側は全文字が通常ウェイトで配置されるため。 */
   .editor .hl span{font-weight:inherit;font-style:inherit}
