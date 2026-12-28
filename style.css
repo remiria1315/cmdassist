@@ -190,7 +190,7 @@
   .ntag.text{background:#e8b93c}.ntag.score{background:#4da3e8}.ntag.translate{background:#b07fe8}
   .ntag.group{background:#8a8d8f}.ntag.ternary{background:#e87fb0}.ntag.branch{background:#57c93e}
   .ntag.bigbranch{background:#2cbaa8}
-  .ntag.selector{background:#e8843c}
+  .ntag.selector{background:#e8843c}.ntag.matrix{background:#e5534b;color:#fff}
   .nhead .sp{flex:1}
   .nhead .btn{flex:none;white-space:nowrap}
   .icon-btn{flex:none;background:#48494a;color:#fff;border:2px solid var(--line-dark);width:24px;height:24px;min-height:24px;padding:0;font-size:12px;
@@ -297,3 +297,13 @@
     main{padding:16px 12px 60px}
     h1{font-size:22px}
   }
+
+  /* 2次元配列（行列） */
+  .matrix-wrap{overflow-x:auto;margin-top:6px}
+  table.matrix{border-collapse:collapse}
+  table.matrix th,table.matrix td{padding:2px}
+  table.matrix .matrix-corner{font-size:11px;color:var(--dim);font-weight:800;white-space:nowrap;text-align:left}
+  .matrix-head{display:flex;gap:2px;align-items:center}
+  .node input.matrix-label{width:76px;font-size:12px;color:var(--sub)}
+  .node input.matrix-cell{min-width:104px;font-family:var(--mono)}
+  .icon-btn.matrix-del{width:18px;height:18px;min-height:18px;font-size:10px}
