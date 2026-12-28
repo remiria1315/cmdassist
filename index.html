@@ -1549,9 +1549,10 @@ function addBarHTML(){
   return '<span class="cap">追加:</span>'+NODE_TYPES.map(([t,label])=>
     '<button class="btn green small" data-add="'+t+'">+ '+label+"</button>").join("");
 }
-function wireAddBar(el,targetArray){
+function wireAddBar(el,target){
   el.innerHTML=addBarHTML();
   el.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{
+    const targetArray=typeof target==="function"?target():target;
     targetArray.push(newNode(b.dataset.add)); renderTree();
   }));
 }
@@ -1726,7 +1727,7 @@ function renderTree(){
   rootNodes.forEach(n=>c.appendChild(nodeUI(n,rootNodes)));
   updateRawtext();
 }
-wireAddBar($("rootAdd"),rootNodes);
+wireAddBar($("rootAdd"),()=>rootNodes);
 
 /* ---------- branch 9+（Dynamic Displays方式: 棚×要素の入れ子） ---------- */
 function bigBranchObjectives(node){
