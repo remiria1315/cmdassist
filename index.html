@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+1p:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261228-wide-nowrap">
+<link rel="stylesheet" href="style.css?v=20261228-rawtext-newline">
 </head>
 <body>
 <div class="app">
@@ -1601,11 +1601,14 @@ function wireAddBar(el,target){
     targetArray.push(newNode(b.dataset.add)); renderTree();
   }));
 }
-function fieldRow(label,value,onInput,placeholder,onChange){
+function fieldRow(label,value,onInput,placeholder,onChange,multiline){
   const wrap=document.createElement("div");
   wrap.className="grow"; wrap.style.minWidth="130px";
   const lab=document.createElement("label"); lab.className="f"; lab.textContent=label;
-  const input=document.createElement("input"); input.type="text"; input.value=value||"";
+  const input=document.createElement(multiline?"textarea":"input");
+  if(multiline){input.rows=3;input.className="node-text";}
+  else input.type="text";
+  input.value=value||"";
   if(placeholder)input.placeholder=placeholder;
   input.style.fontFamily="var(--mono)";
   input.addEventListener("input",()=>{onInput(input.value);(onChange||updateRawtext)();});
@@ -1665,7 +1668,7 @@ function nodeUI(node,parentArray){
   const body=document.createElement("div");
   if(node.type==="text"){
     const r=document.createElement("div"); r.className="row";
-    r.appendChild(fieldRow("テキスト（§コード可）",node.text,v=>node.text=v,"§aこんにちは"));
+    r.appendChild(fieldRow("テキスト（§コード可・Enterで改行、\\nでも改行）",node.text,v=>node.text=v,"§aこんにちは\n2行目",undefined,true));
     body.appendChild(r);
   }else if(node.type==="score"){
     const r=document.createElement("div"); r.className="row";
@@ -1814,6 +1817,11 @@ function bigBranchSystem(node){
   return{setup,system};
 }
 /* ---------- 生成 ---------- */
+/* textノードの \n / \t は改行・タブとして扱う（\\n と書けば文字の \n）。
+   Enterで入れた本物の改行はそのまま。JSON.stringifyが \n にエスケープする。 */
+function unescapeNodeText(s){
+  return String(s||"").replace(/\\(.)/g,(m,c)=>c==="n"?"\n":c==="t"?"\t":c==="\\"?"\\":m);
+}
 function groupOrSingle(nodes){
   const arr=nodes.map(genNode).filter(x=>x!==null);
   if(arr.length===0)return{text:""};
@@ -1822,7 +1830,7 @@ function groupOrSingle(nodes){
 }
 function genNode(node){
   switch(node.type){
-    case "text": return{text:node.text||""};
+    case "text": return{text:unescapeNodeText(node.text)};
     case "score": return{score:{name:node.name||"*",objective:node.objective||""}};
     case "selector": return{selector:node.selector||"@a"};
     case "translate": {
@@ -1876,7 +1884,7 @@ function evalNodes(nodes){
 }
 function evalNode(node){
   switch(node.type){
-    case "text": return node.text||"";
+    case "text": return unescapeNodeText(node.text);
     case "score": return String(simScores[node.objective]??0);
     case "selector": return node.selector||"@a";
     case "translate": {

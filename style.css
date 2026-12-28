@@ -203,7 +203,8 @@
   .preview{background:#101112;border:2px solid var(--line-dark);border-radius:2px;padding:18px 14px;
     text-align:center;box-shadow:inset 0 2px 8px rgba(0,0,0,.8);min-height:74px;
     display:flex;align-items:center;justify-content:center}
-  .preview .pv{font-family:"DotGothic16",sans-serif;font-size:21px;letter-spacing:.03em;word-break:break-all;
+  textarea.node-text{min-height:64px;line-height:1.6}
+  .preview .pv{font-family:"DotGothic16",sans-serif;font-size:21px;letter-spacing:.03em;word-break:break-all;white-space:pre-wrap;
     text-shadow:2px 2px 0 rgba(0,0,0,.55);color:#fff}
   .sim-row{display:flex;gap:10px;align-items:center;margin-bottom:8px}
   .sim-row label{font-family:var(--mono);font-size:13px;flex:1;min-width:0;word-break:break-all}
