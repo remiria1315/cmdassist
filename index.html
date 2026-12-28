@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+1p:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261228-simple-matrix">
+<link rel="stylesheet" href="style.css?v=20261228-simple-branch">
 </head>
 <body>
 <div class="app">
@@ -155,7 +155,7 @@
 
     <!-- ================= rawtext ================= -->
     <section class="mode" id="mode-rawtext">
-      <h1>rawtextビルダー <span class="help-wrap"><button type="button" class="help-btn" aria-label="rawtextビルダーの説明" aria-expanded="false">?</button><span class="help-pop" hidden>ノードを並べて tellraw / titleraw を組み立てます。branch は %%%%s 分岐（スコア1で1番目、2で2番目…、最大9個まで）、ternary はその2択版、branch 9+ は棚×要素の入れ子で最大81個まで分岐できます。簡易 2次元配列は [1次元Player][1D Object] [2D Player][2D Object] とサイズ指定のグリッド（セルはテキストのみ）から入れ子branchを生成します。</span></span></h1>
+      <h1>rawtextビルダー <span class="help-wrap"><button type="button" class="help-btn" aria-label="rawtextビルダーの説明" aria-expanded="false">?</button><span class="help-pop" hidden>ノードを並べて tellraw / titleraw を組み立てます。branch は %%%%s 分岐（スコア1で1番目、2で2番目…、最大9個まで）、ternary はその2択版、branch 9+ は棚×要素の入れ子で最大81個まで分岐できます。簡易ブランチは [Player][Objective] と候補数指定のテキスト一覧、簡易 2次元配列は [1次元Player][1D Object] [2D Player][2D Object] とサイズ指定のグリッド（セルはテキストのみ）からbranchを生成します。</span></span></h1>
       <div class="rt-grid">
         <div>
           <div class="panel">
@@ -1556,6 +1556,7 @@ function newNode(type){
   if(type==="ternary"){n.name="*";n.objective="";n.b=[];n.c=[];}
   if(type==="branch"){n.name="*";n.objective="";n.branches=[[],[]];}
   if(type==="bigbranch"){n.name="*";n.objective=nsName("var");n.branches=Array.from({length:10},()=>[]);}
+  if(type==="simplebranch"){n.name="*";n.objective="";n.size=3;n.items=["","",""];}
   if(type==="matrix"){n.rowName="*";n.colName="*";n.rowObjective="";n.colObjective="";
     n.rows=3;n.cols=3;n.rowLabels=["","",""];n.colLabels=["","",""];
     n.cells=[["","",""],["","",""],["","",""]];}
@@ -1567,7 +1568,7 @@ let rtCmd="titleraw", rtTitle="actionbar";
 const simScores={skill:2,hasct:1,ct:0};
 const NODE_TYPES=[["text","text"],["score","score"],["translate","translate"],["group","group"],
   ["ternary","ternary 2択"],["branch","branch 分岐"],["bigbranch","branch 9+（最大81）"],
-  ["matrix","簡易 2次元配列"],["selector","selector"]];
+  ["simplebranch","簡易ブランチ"],["matrix","簡易 2次元配列"],["selector","selector"]];
 
 function segWire(id,fn){
   $(id).querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
@@ -1637,6 +1638,7 @@ const NODE_HELP={
   group:"中のノードを %s 連結して1つにまとめます。",
   ternary:"%%%%s 分岐の2択版。スコア=1で上、=2で下を表示（それ以外は何も表示されません）。",
   branch:"%%%%s 分岐。スコア=1で1番目、2で2番目…を表示。branchは9個までしか処理できません（10個以上は branch 9+）。0以下・候補数超過では何も表示されません。",
+  simplebranch:"[Player][Objective] と候補数（1〜9）を指定するテキスト一覧。候補はテキストのみ（§コード・エスケープ可）で、スコア=1で1番目、2で2番目…を表示する %%%%s 分岐を生成します。改行区切り貼り付けで一覧に展開します。サイズを縮めても入力済み候補は保持されます。0以下・候補数超過では何も表示されません。",
   matrix:"[1次元Player][1D Object] [2D Player][2D Object] と行数・列数（各1〜9）を指定するグリッド。セルはテキストのみ（§コード・エスケープ可）で、1次元で分けて各行の中を2次元で分ける入れ子 %%%%s 分岐を生成します。タブ区切り貼り付けで表に展開します。サイズを縮めても入力済みセルは保持されます。",
   bigbranch:"9個ずつ棚に分けて %%%%s を入れ子にし、最大81個まで分岐できます。元のスコアから棚と要素を計算するコマンド（セットアップ＋毎tickの計算）を titleraw より前に置いてください。0以下・候補数超過では何も表示されません。"
 };
@@ -1666,7 +1668,7 @@ function nodeListUI(nodes,parentArray){
 /* branch / group 系は折りたためる（常時展開だと場所を取るため）。
    ノード自体は node.collapsed、各分岐の中身は配列をキーにした WeakSet で状態を持つ */
 const collapsedBranchLists=new WeakSet();
-const CONTAINER_TYPES=new Set(["group","ternary","branch","bigbranch","matrix"]);
+const CONTAINER_TYPES=new Set(["group","ternary","branch","bigbranch","simplebranch","matrix"]);
 function countNodes(nodes){
   let n=0;
   (nodes||[]).forEach(node=>{
@@ -1678,12 +1680,15 @@ function countNodes(nodes){
   });
   return n;
 }
+function simpleBranchSize(node){return Math.min(MAX_BRANCHES,Math.max(1,node.size||node.items.length||1));}
 function matrixRows(node){return Math.min(MAX_BRANCHES,Math.max(1,node.rows||node.cells.length||1));}
 function matrixCols(node){return Math.min(MAX_BRANCHES,Math.max(1,node.cols||(node.cells[0]?node.cells[0].length:1)));}
 function nodeSummary(node){
   if(node.type==="group")return "子 "+node.children.length+" 個（中身 全 "+countNodes(node.children)+" ノード）";
   if(node.type==="ternary")
     return (node.objective||"objective未設定")+" ・ 2択（中身 全 "+(countNodes(node.b)+countNodes(node.c))+" ノード）";
+  if(node.type==="simplebranch")
+    return (node.objective||"objective未設定")+" ・ 候補 "+simpleBranchSize(node)+" 個";
   if(node.type==="matrix")
     return (node.rowObjective||"1D Object未設定")+" × "+(node.colObjective||"2D Object未設定")+
       " ・ "+matrixRows(node)+"行×"+matrixCols(node)+"列";
@@ -1755,7 +1760,8 @@ function nodeUI(node,parentArray){
   if(isContainer)head.appendChild(collapseBtn(collapsed,node.type.toUpperCase(),()=>{
     node.collapsed=!node.collapsed; renderTree();
   }));
-  const tagLabel=node.type==="matrix"?"簡易 2次元配列 "+matrixRows(node)+"×"+matrixCols(node)
+  const tagLabel=node.type==="simplebranch"?"簡易ブランチ "+simpleBranchSize(node)+"/"+MAX_BRANCHES
+    :node.type==="matrix"?"簡易 2次元配列 "+matrixRows(node)+"×"+matrixCols(node)
     :node.type==="branch"?"BRANCH "+node.branches.length+"/"+MAX_BRANCHES
     :node.type==="bigbranch"?"BRANCH 9+ "+node.branches.length+"/"+MAX_BIG_BRANCHES
     :node.type.toUpperCase();
@@ -1825,6 +1831,59 @@ function nodeUI(node,parentArray){
     body.appendChild(r);
     body.appendChild(branchBlock("スコア = 1 のとき",node.b));
     body.appendChild(branchBlock("スコア = 2 のとき",node.c));
+  }else if(node.type==="simplebranch"){
+    /* 簡易ブランチ: [Player][Objective] + サイズ指定の候補テキスト一覧 */
+    const size=simpleBranchSize(node); node.size=size;
+    while(node.items.length<size)node.items.push("");
+    const r=document.createElement("div"); r.className="row";
+    r.appendChild(fieldRow("Player",node.name,v=>node.name=v,"*"));
+    r.appendChild(fieldRow("Objective",node.objective,v=>node.objective=v,"role"));
+    body.appendChild(r);
+    const sizeRow=document.createElement("div"); sizeRow.className="row sysrow";
+    const wrap=document.createElement("div");
+    const lab=document.createElement("label"); lab.className="f"; lab.textContent="候補数";
+    const inp=document.createElement("input");
+    inp.type="number"; inp.min="1"; inp.max=String(MAX_BRANCHES); inp.value=size;
+    inp.style.width="76px"; inp.setAttribute("aria-label","候補数");
+    inp.addEventListener("change",()=>{
+      const v=parseInt(inp.value,10);
+      node.size=Math.min(MAX_BRANCHES,Math.max(1,isNaN(v)?1:v));
+      renderTree();
+    });
+    wrap.appendChild(lab); wrap.appendChild(inp); sizeRow.appendChild(wrap);
+    const clear=document.createElement("button");
+    clear.className="btn dark small"; clear.textContent="候補を全部消す"; clear.style.alignSelf="flex-end";
+    clear.addEventListener("click",()=>{node.items.fill("");renderTree();});
+    sizeRow.appendChild(clear);
+    body.appendChild(sizeRow);
+    const table=document.createElement("table"); table.className="matrix";
+    const tbody=document.createElement("tbody");
+    for(let i=0;i<size;i++){
+      const tr=document.createElement("tr");
+      const th=document.createElement("th"); th.className="matrix-idx"; th.textContent=i+1;
+      tr.appendChild(th);
+      const td=document.createElement("td");
+      const cell=document.createElement("input");
+      cell.type="text"; cell.className="matrix-cell simple-branch-cell"; cell.value=node.items[i]||"";
+      cell.setAttribute("aria-label","候補"+(i+1));
+      cell.addEventListener("input",()=>{node.items[i]=cell.value;updateRawtext();});
+      /* 改行・タブ区切り貼り付けを候補一覧に展開（最大9、サイズも広げる） */
+      cell.addEventListener("paste",e=>{
+        const text=(e.clipboardData||window.clipboardData).getData("text");
+        if(!/[\t\n]/.test(text))return;
+        e.preventDefault();
+        const vals=text.replace(/\r\n?/g,"\n").replace(/\n$/,"").split(/[\n\t]/);
+        vals.forEach((val,d)=>{
+          const idx=i+d; if(idx>=MAX_BRANCHES)return;
+          while(node.items.length<=idx)node.items.push("");
+          node.items[idx]=val;
+        });
+        node.size=Math.min(MAX_BRANCHES,Math.max(size,i+vals.length));
+        renderTree();
+      });
+      td.appendChild(cell); tr.appendChild(td); tbody.appendChild(tr);
+    }
+    table.appendChild(tbody); body.appendChild(table);
   }else if(node.type==="matrix"){
     /* 簡易 2次元配列: [1次元Player][1D Object] [2D Player][2D Object] + サイズ指定グリッド */
     if(node.rowName===undefined)node.rowName=node.name||"*";
@@ -2097,6 +2156,10 @@ function genNode(node){
       return{translate:"%%%%s",with:{rawtext:[
         {score:{name:node.name||"*",objective:node.objective||""}},
         ...node.branches.slice(0,MAX_BRANCHES).map(br=>groupOrSingle(br))]}};
+    case "simplebranch":
+      return{translate:"%%%%s",with:{rawtext:[
+        {score:{name:node.name||"*",objective:node.objective||""}},
+        ...node.items.slice(0,simpleBranchSize(node)).map(item=>({text:unescapeNodeText(item||"")}))]}};
     case "matrix":
       return{translate:"%%%%s",with:{rawtext:[
         {score:{name:node.rowName||node.name||"*",objective:node.rowObjective||""}},
@@ -2154,6 +2217,10 @@ function evalNode(node){
       if(v>=1&&v<=Math.min(MAX_BRANCHES,node.branches.length))return evalNodes(node.branches[v-1]);
       return "";
     }
+    case "simplebranch": {
+      const v=simScores[node.objective]??0;
+      return v>=1&&v<=simpleBranchSize(node)?unescapeNodeText(node.items[v-1]||""):"";
+    }
     case "matrix": {
       const rv=simScores[node.rowObjective]??0, cv=simScores[node.colObjective]??0;
       const row=rv>=1&&rv<=matrixRows(node)?node.cells[rv-1]:null;
@@ -2201,7 +2268,7 @@ function renderSectionText(el,text){
 }
 function collectObjectives(nodes,set){
   nodes.forEach(n=>{
-    if((n.type==="score"||n.type==="branch"||n.type==="bigbranch"||n.type==="ternary")&&n.objective)set.add(n.objective);
+    if((n.type==="score"||n.type==="branch"||n.type==="bigbranch"||n.type==="ternary"||n.type==="simplebranch")&&n.objective)set.add(n.objective);
     if(n.type==="matrix"){if(n.rowObjective)set.add(n.rowObjective);if(n.colObjective)set.add(n.colObjective);}
     if(n.children)collectObjectives(n.children,set);
     if(n.b)collectObjectives(n.b,set);
@@ -2323,6 +2390,13 @@ function nodeFromJson(json){
           n.rowLabels=n.cells.map(()=> "");n.colLabels=n.cells[0].map(()=> "");
           return n;
         }
+      }
+      /* 簡易ブランチ: 候補が全部textだけならテキスト一覧に戻す */
+      if(cands.length>=1&&cands.every(x=>x&&typeof x==="object"&&"text" in x)){
+        if(cands.length>MAX_BRANCHES)importTruncated=true;
+        const n=newNode("simplebranch");n.name=sc.name||"*";n.objective=sc.objective||"";
+        n.items=cands.slice(0,MAX_BRANCHES).map(x=>escapeNodeText(String(x.text)));
+        n.size=n.items.length;return n;
       }
       if(cands.length===2){
         const n=newNode("ternary");n.name=sc.name||"*";n.objective=sc.objective||"";
