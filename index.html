@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+1p:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261228-rawtext-escapes">
+<link rel="stylesheet" href="style.css?v=20261228-compact-nodes">
 </head>
 <body>
 <div class="app">
@@ -161,8 +161,7 @@
 
     <!-- ================= rawtext ================= -->
     <section class="mode" id="mode-rawtext">
-      <h1>rawtextビルダー</h1>
-      <p class="lede">ノードを並べて tellraw / titleraw を組み立てます。branch は <span style="font-family:var(--mono)">%%%%s</span> 分岐（スコア1で1番目、2で2番目…、最大9個まで）、ternary はその2択版、branch 9+ は棚×要素の入れ子で最大81個まで分岐できます。</p>
+      <h1>rawtextビルダー <span class="help-wrap"><button type="button" class="help-btn" aria-label="rawtextビルダーの説明" aria-expanded="false">?</button><span class="help-pop" hidden>ノードを並べて tellraw / titleraw を組み立てます。branch は %%%%s 分岐（スコア1で1番目、2で2番目…、最大9個まで）、ternary はその2択版、branch 9+ は棚×要素の入れ子で最大81個まで分岐できます。</span></span></h1>
       <div class="rt-grid">
         <div>
           <div class="panel">
@@ -186,8 +185,7 @@
             <div class="addbar" id="rootAdd"></div>
           </div>
           <details class="panel">
-            <summary>JSONから読み込む</summary>
-            <p class="hint" style="margin:10px 0">既存の rawtext JSON（コマンド全体でもOK）を貼るとノードに分解します。%%%%s分岐と %sグループも元の形に戻します。</p>
+            <summary>JSONから読み込む <span class="help-wrap"><button type="button" class="help-btn" aria-label="JSON読み込みの説明" aria-expanded="false">?</button><span class="help-pop" hidden>既存の rawtext JSON（コマンド全体でもOK）を貼るとノードに分解します。%%%%s分岐と %sグループも元の形に戻します。</span></span></summary>
             <textarea id="importText" rows="5" spellcheck="false" placeholder='{"rawtext":[{"text":"こんにちは"}]}'></textarea>
             <div class="row" style="margin-top:10px">
               <button class="btn green small" id="importBtn">読み込む</button>
@@ -197,9 +195,9 @@
         </div>
         <div class="sticky">
           <div class="panel">
-            <h2>プレビュー</h2>
+            <h2>プレビュー <span class="help-wrap"><button type="button" class="help-btn" aria-label="プレビューの説明" aria-expanded="false">?</button><span class="help-pop" hidden>分岐はスコア1で1番目、2で2番目を表示。0以下や候補数を超えるとその部分は消えます。下のスコア欄で表示を切り替えて確認できます。</span></span></h2>
             <div class="preview"><div class="pv" id="preview"></div></div>
-            <div id="simWrap" style="margin-top:14px"></div>
+            <div id="simWrap" style="margin-top:8px"></div>
             <div class="hint" id="previewNote"></div>
           </div>
           <div class="panel">
@@ -1601,12 +1599,62 @@ function wireAddBar(el,target){
     targetArray.push(newNode(b.dataset.add)); renderTree();
   }));
 }
-function fieldRow(label,value,onInput,placeholder,onChange,multiline){
+/* 説明は常時出さず、小さな ? ボタンのポップオーバーにしまう */
+function helpBtn(text){
+  const wrap=document.createElement("span"); wrap.className="help-wrap";
+  const b=document.createElement("button");
+  b.type="button"; b.className="help-btn"; b.textContent="?";
+  b.title="説明"; b.setAttribute("aria-label","説明"); b.setAttribute("aria-expanded","false");
+  const pop=document.createElement("span");
+  pop.className="help-pop"; pop.hidden=true; pop.textContent=text;
+  b.addEventListener("click",e=>{
+    e.preventDefault(); e.stopPropagation();
+    const open=pop.hidden;
+    document.querySelectorAll(".help-pop").forEach(x=>{x.hidden=true;});
+    document.querySelectorAll(".help-btn").forEach(x=>x.setAttribute("aria-expanded","false"));
+    pop.hidden=!open; b.setAttribute("aria-expanded",String(open));
+  });
+  wrap.appendChild(b); wrap.appendChild(pop);
+  return wrap;
+}
+document.addEventListener("click",e=>{
+  if(e.target.closest&&e.target.closest(".help-wrap"))return;
+  document.querySelectorAll(".help-pop").forEach(x=>{x.hidden=true;});
+  document.querySelectorAll(".help-btn").forEach(x=>x.setAttribute("aria-expanded","false"));
+});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  document.querySelectorAll(".help-pop").forEach(x=>{x.hidden=true;});
+  document.querySelectorAll(".help-btn").forEach(x=>x.setAttribute("aria-expanded","false"));
+});
+/* 静的HTML側の ? (h1 / summary) も同じ挙動に */
+document.querySelectorAll(".help-wrap .help-btn").forEach(b=>{
+  const pop=b.parentElement.querySelector(".help-pop");
+  b.addEventListener("click",e=>{
+    e.preventDefault(); e.stopPropagation();
+    const open=pop.hidden;
+    document.querySelectorAll(".help-pop").forEach(x=>{x.hidden=true;});
+    document.querySelectorAll(".help-btn").forEach(x=>x.setAttribute("aria-expanded","false"));
+    pop.hidden=!open; b.setAttribute("aria-expanded",String(open));
+  });
+});
+const NODE_HELP={
+  text:"そのまま表示する文字列。§コード可。エスケープ可: \\n \\t \\r \\\\ \\\" \\uE100（私用領域グリフ） \\x41。Enterでも改行できます。",
+  score:"スコアの値を表示します。name の * は受け取る本人。",
+  selector:"セレクタに当たるプレイヤー名などを表示します。",
+  translate:"翻訳キーを表示します。with は %s に入る引数（カンマ区切り、エスケープ可）。",
+  group:"中のノードを %s 連結して1つにまとめます。",
+  ternary:"%%%%s 分岐の2択版。スコア=1で上、=2で下を表示（それ以外は何も表示されません）。",
+  branch:"%%%%s 分岐。スコア=1で1番目、2で2番目…を表示。branchは9個までしか処理できません（10個以上は branch 9+）。0以下・候補数超過では何も表示されません。",
+  bigbranch:"9個ずつ棚に分けて %%%%s を入れ子にし、最大81個まで分岐できます。元のスコアから棚と要素を計算するコマンド（セットアップ＋毎tickの計算）を titleraw より前に置いてください。0以下・候補数超過では何も表示されません。"
+};
+function fieldRow(label,value,onInput,placeholder,onChange,multiline,help){
   const wrap=document.createElement("div");
-  wrap.className="grow"; wrap.style.minWidth="130px";
+  wrap.className="grow field"; wrap.style.minWidth="110px";
   const lab=document.createElement("label"); lab.className="f"; lab.textContent=label;
+  if(help)lab.appendChild(helpBtn(help));
   const input=document.createElement(multiline?"textarea":"input");
-  if(multiline){input.rows=3;input.className="node-text";}
+  if(multiline){input.rows=2;input.className="node-text";}
   else input.type="text";
   input.value=value||"";
   if(placeholder)input.placeholder=placeholder;
@@ -1630,7 +1678,7 @@ function branchBlock(title,nodes,onDelete){
   head.innerHTML="<span>"+esc(title)+'</span><span class="sp"></span>';
   if(onDelete){
     const del=document.createElement("button");
-    del.className="btn danger small"; del.textContent="この分岐を削除";
+    del.className="icon-btn danger"; del.textContent="✕"; del.title="この分岐を削除"; del.setAttribute("aria-label","この分岐を削除");
     del.addEventListener("click",onDelete);
     head.appendChild(del);
   }
@@ -1644,7 +1692,13 @@ function nodeUI(node,parentArray){
   const tagLabel=node.type==="branch"?"BRANCH "+node.branches.length+"/"+MAX_BRANCHES
     :node.type==="bigbranch"?"BRANCH 9+ "+node.branches.length+"/"+MAX_BIG_BRANCHES
     :node.type.toUpperCase();
-  head.innerHTML='<span class="ntag '+node.type+'">'+tagLabel+'</span><span class="sp"></span>';
+  head.innerHTML='<span class="ntag '+node.type+'">'+tagLabel+'</span>';
+  if(NODE_HELP[node.type])head.appendChild(helpBtn(
+    node.type==="bigbranch"
+      ? NODE_HELP.bigbranch+" 現在: "+bigBranchObjectives(node).var+" → 棚 "+
+        bigBranchObjectives(node).array+" / 要素 "+bigBranchObjectives(node).element+"。"
+      : NODE_HELP[node.type]));
+  const sp=document.createElement("span"); sp.className="sp"; head.appendChild(sp);
   const idx=()=>parentArray.findIndex(n=>n.id===node.id);
   const mkBtn=(label,title,fn)=>{
     const b=document.createElement("button");
@@ -1660,7 +1714,7 @@ function nodeUI(node,parentArray){
     parentArray.splice(idx()+1,0,copy); renderTree();
   });
   const del=document.createElement("button");
-  del.className="btn danger small"; del.textContent="削除";
+  del.className="icon-btn danger"; del.textContent="✕"; del.title="削除"; del.setAttribute("aria-label","削除");
   del.addEventListener("click",()=>{parentArray.splice(idx(),1);renderTree();});
   head.appendChild(del);
   el.appendChild(head);
@@ -1668,11 +1722,11 @@ function nodeUI(node,parentArray){
   const body=document.createElement("div");
   if(node.type==="text"){
     const r=document.createElement("div"); r.className="row";
-    r.appendChild(fieldRow("テキスト（§コード・エスケープ可: \\n \\t \\r \\\\ \\\" \\uE100 \\x41）",node.text,v=>node.text=v,"§aこんにちは\\n2行目 \\ue100",undefined,true));
+    r.appendChild(fieldRow("テキスト",node.text,v=>node.text=v,"§aこんにちは\\n2行目 \\ue100",undefined,true));
     body.appendChild(r);
   }else if(node.type==="score"){
     const r=document.createElement("div"); r.className="row";
-    r.appendChild(fieldRow("name（* は受け取る本人）",node.name,v=>node.name=v,"*"));
+    r.appendChild(fieldRow("name",node.name,v=>node.name=v,"*"));
     r.appendChild(fieldRow("objective",node.objective,v=>node.objective=v,"ct"));
     body.appendChild(r);
   }else if(node.type==="selector"){
@@ -1686,7 +1740,7 @@ function nodeUI(node,parentArray){
     body.appendChild(r);
   }else if(node.type==="group"){
     const box=document.createElement("div"); box.className="nested";
-    box.innerHTML='<div class="ntitle">グループ内（%s連結）</div>';
+    box.innerHTML='<div class="ntitle">グループ内</div>';
     box.appendChild(nodeListUI(node.children,node.children));
     body.appendChild(box);
   }else if(node.type==="ternary"){
@@ -1709,16 +1763,13 @@ function nodeUI(node,parentArray){
     };
     const r=document.createElement("div"); r.className="row";
     r.appendChild(fieldRow("name",node.name,v=>node.name=v,"*"));
-    r.appendChild(fieldRow(isBig?"objective（元のスコア）":"objective",node.objective,
+    r.appendChild(fieldRow("objective",node.objective,
       v=>node.objective=v,isBig?nsName("var"):"skill",
       isBig?()=>{updateDerived();updateRawtext();}:undefined));
     body.appendChild(r);
     if(isBig){
-      derivedHint=document.createElement("div");
-      derivedHint.className="hint"; derivedHint.style.marginBottom="8px";
-      body.appendChild(derivedHint);
-      updateDerived();
-      const sysRow=document.createElement("div"); sysRow.className="row"; sysRow.style.marginBottom="4px";
+      /* 計算の説明はヘッダの ? に集約（常時表示しない） */
+      const sysRow=document.createElement("div"); sysRow.className="row sysrow";
       const mkSys=(label,fn)=>{
         const b=document.createElement("button");
         b.className="btn dark small"; b.textContent=label;
@@ -1753,19 +1804,13 @@ function nodeUI(node,parentArray){
     add.textContent=full?"分岐は"+cap+"個までです（上限）"
       :"+ 分岐を追加（"+(isBig?"値":"スコア")+" = "+(node.branches.length+1)+"）";
     add.disabled=full;
-    add.style.marginTop="10px";
+    add.style.marginTop="6px";
     add.addEventListener("click",()=>{
       if(node.branches.length>=cap)return;
       node.branches.push([]);renderTree();
     });
     body.appendChild(add);
-    const capHint=document.createElement("div");
-    capHint.className="hint";
-    capHint.textContent=isBig
-      ?"分岐 "+node.branches.length+" / "+MAX_BIG_BRANCHES+"（9個ずつ棚に分けて %%%%s を入れ子にします）"
-      :"分岐 "+node.branches.length+" / "+MAX_BRANCHES+"（branchは"+MAX_BRANCHES+"個までしか処理できません"+
-        (full?"。10個以上は branch 9+ を使ってください":"")+"）";
-    body.appendChild(capHint);
+    /* 分岐数・上限の説明はタグ表示とヘッダの ? に集約 */
   }
   el.appendChild(body);
   return el;
@@ -2005,7 +2050,7 @@ function renderSim(){
     row.appendChild(lab); row.appendChild(input); row.appendChild(stepper);
     wrap.appendChild(row);
   });
-  $("previewNote").textContent="分岐はスコア1で1番目、2で2番目を表示。0以下や候補数を超えるとその部分は消えます。";
+  $("previewNote").textContent=""; /* 説明はプレビュー見出しの ? へ */
 }
 function updatePreview(){
   renderSectionText($("preview"),evalNodes(rootNodes));
