@@ -571,6 +571,15 @@ function checkSelector(sel, msgs){
   if(args.l!==undefined&&args.lm!==undefined&&+args.lm>+args.l)
     msgs.push({lv:"warn",t:"<code>lm</code> が <code>l</code> より大きいので誰にも一致しません"});
 }
+/* rawtext の selector / score name は @セレクタ以外に
+   "*"（受け取る本人）とプレイヤー名（フェイク名含む）も正しい */
+function checkRawtextTarget(value, msgs){
+  const v=String(value).trim();
+  if(v==="*")return;
+  if(v.startsWith("@")){ checkSelector(v,msgs); return; }
+  if(v===""||/[\[\]{}]/.test(v))
+    msgs.push({lv:"err",t:"セレクタの形が不正です: <code>"+esc(v)+"</code>（@a 等のセレクタ、*、プレイヤー名のいずれか）"});
+}
 function checkRawtextNode(node, msgs, path){
   if(node===null||typeof node!=="object"||Array.isArray(node)){
     msgs.push({lv:"err",t:path+" : rawtextの要素はオブジェクトである必要があります"});return;
@@ -587,9 +596,10 @@ function checkRawtextNode(node, msgs, path){
       msgs.push({lv:"err",t:path+" : <code>score</code> には name と objective が必要です"});
     else if(sc.name===""||sc.objective==="")
       msgs.push({lv:"err",t:path+" : score の name / objective が空です"});
+    else checkRawtextTarget(sc.name, msgs);
   }
   if("selector" in node&&typeof node.selector==="string")
-    checkSelector(node.selector, msgs);
+    checkRawtextTarget(node.selector, msgs);
   if("rawtext" in node){
     if(Array.isArray(node.rawtext))node.rawtext.forEach((n,i)=>checkRawtextNode(n,msgs,path+".rawtext["+i+"]"));
     else msgs.push({lv:"err",t:path+" : <code>rawtext</code> は配列である必要があります"});
@@ -1668,7 +1678,7 @@ document.querySelectorAll(".help-wrap .help-btn").forEach(b=>{
 const NODE_HELP={
   text:"そのまま表示する文字列。§コード可。エスケープ可: \\n \\t \\r \\\\ \\\" \\uE100（私用領域グリフ） \\x41。Enterでも改行できます。",
   score:"スコアの値を表示します。name の * は受け取る本人。",
-  selector:"セレクタに当たるプレイヤー名などを表示します。",
+  selector:"セレクタに当たるプレイヤー名などを表示します。* は受け取る本人、プレイヤー名も可。",
   translate:"翻訳キーを表示します。with は %s に入る引数（カンマ区切り、エスケープ可）。",
   group:"中のノードを %s 連結して1つにまとめます。",
   ternary:"%%%%s 分岐の2択版。スコア=1で上、=2で下を表示（それ以外は何も表示されません）。",
@@ -1847,7 +1857,7 @@ function nodeUI(node,parentArray){
     body.appendChild(r);
   }else if(node.type==="selector"){
     const r=document.createElement("div"); r.className="row";
-    r.appendChild(fieldRow("セレクタ",node.selector,v=>node.selector=v,"@a[tag=skill]"));
+    r.appendChild(fieldRow("セレクタ",node.selector,v=>node.selector=v,"@a[tag=skill] / *"));
     body.appendChild(r);
   }else if(node.type==="translate"){
     const r=document.createElement("div"); r.className="row";
