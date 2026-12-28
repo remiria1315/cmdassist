@@ -2033,20 +2033,9 @@ $("importBtn").addEventListener("click",()=>{
   toast("読み込みました");
 });
 
-/* ---------- 初期ノード: スキル表示の例 ---------- */
-(function initRawtext(){
-  const t1=newNode("text"); t1.text="§";
-  const br=newNode("branch"); br.name="*"; br.objective="skill";
-  br.branches=["8スキルなし(A)","b挨拶","cスキルC","dスキルD","eスキルE","fスキルF"].map(s=>{
-    const t=newNode("text"); t.text=s; return [t];
-  });
-  const t2=newNode("text"); t2.text="§r | ct: §";
-  const br2=newNode("branch"); br2.name="*"; br2.objective="hasct";
-  br2.branches=["a","c"].map(s=>{const t=newNode("text");t.text=s;return[t];});
-  const sc=newNode("score"); sc.name="*"; sc.objective="ct";
-  rootNodes=[t1,br,t2,br2,sc];
-  renderTree();
-})();
+/* ---------- 初期状態: ノードなし ---------- */
+rootNodes=[];
+renderTree();
 
 /* ================================================================
    executeビルダー
